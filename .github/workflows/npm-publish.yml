@@ -22,12 +22,18 @@ jobs:
         uses: borales/actions-yarn@v3.0.0
         with:
           cmd: install --frozen-lockfile
+      - name: Check release version
+        run: node scripts/verifyReleaseVersion.js "$GITHUB_REF_NAME"
       # build
       - name: build
         uses: borales/actions-yarn@v3.0.0
         with:
           cmd: buildCi
-      - run: node scripts/verifyPackageFiles.js
+      - run: node scripts/test.js --reporters=default --runInBand
+      - run: npm run test:integration
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npm run test:package
       # npm publish
       - run: npm publish
         env:

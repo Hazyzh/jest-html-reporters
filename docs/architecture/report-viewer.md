@@ -16,11 +16,11 @@ reporter path or prototype dependencies are required.
 | Surface | Responsibility |
 | --- | --- |
 | `index.ts` | Jest lifecycle, worker attachment collection, console capture and coverage links. |
-| `helper.ts` | Existing `addAttach`/`addMsg` API and filesystem handoff; unchanged by this migration. |
+| `helper.ts` | Existing `addAttach`/`addMsg` API and filesystem handoff; default merge level is now 2. |
 | `report-data.ts` | Option/env normalization, filtering, media embedding, HTML/JSON serialization and output files. |
 | `src/report.ts`, `model.ts` | Typed report presentation, filtering, stable tree rows and expansion state. |
 | `src/charts.ts` | SVG timing bars, timing ratios, tooltip breakdowns and range selection. |
-| `src/dom.ts` | Text nodes, safe links, sanitized custom information and escaped ANSI colors. |
+| `src/dom.ts` | Text nodes, checked navigation links, legacy custom HTML and escaped ANSI colors. |
 | `scripts/build.js` | Type checking, root entry compilation and esbuild packaging; rejects React/Ant/Recharts bundle inputs. |
 
 The frontend has no backend dependency. The generator calls helper defaults and env
@@ -33,7 +33,9 @@ dependencies remain `fs-extra` and `open`; frontend libraries are prebundled bui
 All existing documented option names and environment mappings remain supported.
 Environment variables continue to override explicit reporter options. Boolean strings
 are parsed, including `false`/`true` and `0`/`1`, rather than relying on string truthiness.
-`customInfos` accepts the existing array or JSON object forms. Numeric merge and
+`customInfos` accepts the existing array or JSON object forms. Its string values render
+as author-provided HTML, preserving tags, styles and attributes as in 3.x; there is no
+HTML allowlist. Report JSON and test/log text remain escaped independently. Numeric merge and
 failure-only options are validated. Filename directory separators are rejected after
 environment overrides; output directories belong in `publicPath`.
 
@@ -67,29 +69,34 @@ the original suite-oriented behavior. Timing charts use SVG, with a shared range
 instead of Recharts' brush widget; click/keyboard navigation and duration breakdowns
 are retained. Copy prefixes receive a separating space so copied commands are runnable.
 
-Custom information retains formatting and links through an allowlist; arbitrary active
-HTML and script URLs are removed. ANSI error text is escaped before conversion. These
-are intentional safety changes rather than pixel-for-pixel reproduction of the old UI.
+Custom information retains the legacy HTML rendering behavior. Navigation URLs created
+by the viewer (such as source links) are checked separately. ANSI error text is escaped
+before conversion. `dataMergeLevel` defaults to 2; `enableMergeData` still defaults to false.
+File scope retains suite-oriented status matching. Test scope matches individual statuses,
+so Passed never includes Todo. Bulk expand/collapse initializes tree state in a single
+data replacement instead of redrawing the table once per expanded node.
 The viewer targets modern browsers supporting ES2020 and native dialogs; browser
 verification currently uses Chromium. Further cross-browser/accessibility review can
 be added without changing the reporter/helper API.
 
 # Visual conventions
 
-The report retains the visual direction of the [legacy hosted report](https://hazyzh.github.io/report.html):
-a navy header with amber title, teal primary actions, status-colored dashboard metrics and
+The 4.0 design uses a pale green header in light mode and a deep green header in dark
+mode, teal primary actions, rounded cards, duration heat colors, a pass-rate bar and
 `Dashboard → Information → Details` reading order. Timing charts precede run metadata;
 additional outcome/slowest-file analysis is available in a disclosure. Copy/source actions
 sit beside file names, and table rows/badges distinguish failed, skipped, todo and passed
 states. Dark and light palettes share semantic CSS variables; labels and status badges
 are checked for text contrast. Small screens use two metric columns and scroll the table
-inside its own container rather than overflowing the document.
+inside its own container rather than overflowing the document. The desktop content width
+is capped at 1800px with 32px side padding; tablet/mobile padding remains 24px/16px.
 
 Status filtering is available in the toolbar. File grouping controls remain in the
 expanded file tree; Info dialogs contain errors, logs and attachments.
 
 `test/browser/design.cjs` checks section order, aggregate values, responsive card layouts,
-representative text contrast, long/error content, reduced motion and metric navigation.
+representative text contrast, both header themes, wide-screen content width, long/error
+content, reduced motion and metric navigation.
 Screenshots and `design-verification.json` are written to `html-report/polish/`.
 
 # Development and verification
@@ -112,14 +119,16 @@ yarn test:package
 `test:integration` exercises the actual package entry in Jest subprocesses for both
 output modes, helpers, console logs, filters, environment overrides, coverage links
 and cleanup. `test:browser` exercises generated reports through `file://`, including
-10,000-case virtual rendering, media, keyboard operation, safe text and resource-mode
-loading. `CHROMIUM_PATH`/`PLAYWRIGHT_MODULE` optionally select installed browser tools.
+10,000-case virtual rendering and bulk expansion under a 5-second interaction budget,
+media, keyboard operation, legacy custom HTML, escaped test text and resource-mode loading. `CHROMIUM_PATH`/`PLAYWRIGHT_MODULE` optionally select installed browser tools.
 
 `test:package` creates a real npm-compatible tarball, checks its file whitelist, copies
 only runtime dependencies into an isolated directory, then runs the packed reporter
 and helper in both modes. It uses npm normally; `YARN_CLI_PATH` optionally selects a
 Yarn CLI when npm is unavailable. Generated JS, declarations, `dist/` and verification
-artifacts remain ignored. CI runs these gates; release publication checks the package.
+artifacts remain ignored. Both PR CI and release publication run the unit, integration,
+browser and isolated package gates. Releases additionally check that their tag (for example
+`v4.0.0`) matches `package.json` using `scripts/verifyReleaseVersion.js` before publishing.
 
 `html-report/verification/comparison.json` records exact saved/gzip bytes and dataset
 hashes. If the previous React template exists at

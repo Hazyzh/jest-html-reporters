@@ -18,6 +18,7 @@ const required = [
   'dist/index.html',
   'dist/index.js',
   'dist/singleFile.html',
+  'changeLog.md',
 ].map(normalize);
 assert.equal(normalize(pkg.types), 'index.d.ts');
 for (const file of required) {

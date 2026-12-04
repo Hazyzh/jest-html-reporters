@@ -83,9 +83,8 @@ function generateFixtures() {
     filename: 'safety.html',
     customInfos: [
       {
-        title: 'Safe HTML',
-        value:
-          '<b>Safe formatting</b><a href="javascript:window.__INJECTED__=true">Blocked script URL</a><img src="https://example.com/tracker.png" onerror="window.__INJECTED__=true"><script>window.__INJECTED__=true</script>',
+        title: 'Custom HTML',
+        value: `<section class="legacy-custom-info" style="color: var(--accent-strong)"><b>Legacy HTML</b><table><tbody><tr><td>Build 123</td></tr></tbody></table><img alt="Custom build image" src="data:image/svg+xml;base64,${fs.readFileSync(path.join(__dirname, '../test/fixtures/attachment.svg')).toString('base64')}"><button type="button" onclick="window.__CUSTOM_INFOS_CLICKED__=true">Custom action</button><script>window.__CUSTOM_INFOS_SCRIPT__=true</script></section>`,
       },
     ],
     urlForTestFiles: 'javascript:window.__INJECTED__=true',

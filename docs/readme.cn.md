@@ -214,7 +214,7 @@ describe("Yet another example", () => {
 ![Details Table shows an icon link to each rows.](../readmeStatic/show_a_link_for_each_test_file.png)
 
 
-### 新版报告页面
+### 4.0 报告页面
 
 展示页面已替换为 TypeScript、Tabulator 和内联 SVG，不再使用 React、Ant Design
 或 Recharts。原有 reporter 配置以及 `jest-html-reporters/helper` 中的 `addAttach`、
@@ -225,7 +225,15 @@ describe("Yet another example", () => {
 打开报告时不会自动下载；覆盖率和源码链接仍指向原位置。
 
 表格采用统一的文件／分组／用例树形布局，支持搜索、排序、状态筛选、虚拟滚动以及
-全局和单文件分组。耗时图使用 SVG，区间选择使用两个滑块。`customInfos` 保留安全的
-文本格式与链接，过滤脚本和事件属性。
+单文件分组。单个文件超过 8 条用例时，展开后的首行显示 Merge Data / Merge Level。
+默认合并层级为 2，默认不启用合并。耗时图使用 SVG，区间选择是一条带两个端点的滑块。
+`customInfos` 与 3.x 一致，字符串按作者提供的 HTML 展示，保留标签、样式和属性，不做白名单过滤。
+测试错误、日志文本和内嵌报告 JSON 的转义独立保留。
+
+Status 的 Files 范围按文件筛选，展开后保留该文件内所有用例；Tests 范围仅保留匹配状态的用例。
+Show execution time 关闭时显示文件结束时间减开始时间，开启时显示该文件各用例 `duration` 的总和。
+页面保留当前绿色主色、卡片和树形表格，桌面内容最大宽度为 1800px。
+
+4.0 会校验布尔、数字和 JSON 配置；无效配置可能直接报错。完整变更见[版本记录](../changeLog.md)。
 
 开发、测试和兼容性说明见[报告页面架构](./architecture/report-viewer.md)。

@@ -1,7 +1,7 @@
 {
   "name": "jest-html-reporters",
   "license": "MIT",
-  "version": "3.1.7",
+  "version": "4.0.0",
   "description": "Jest test results processor for generating a summary in HTML",
   "main": "index.js",
   "types": "./index.d.ts",
@@ -57,6 +57,7 @@
     "index.d.ts",
     "helper.js",
     "readme.md",
+    "changeLog.md",
     "dist/index.html",
     "dist/singleFile.html",
     "dist/index.js",

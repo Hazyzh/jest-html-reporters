@@ -54,7 +54,7 @@ async function main() {
           getComputedStyle(document.querySelector('.report-header'))
             .backgroundColor
       ),
-      'rgb(0, 21, 41)'
+      'rgb(238, 246, 242)'
     );
     assert.equal(
       await page.locator('#additional-insights').getAttribute('open'),
@@ -63,11 +63,31 @@ async function main() {
     checks.push(
       'legacy Dashboard / Information / Details order',
       'live dashboard totals',
-      'navy header and compact statistics',
+      'green-themed header and compact statistics',
       'secondary insights disclosed on demand'
     );
+    await page.setViewportSize({ width: 1920, height: 1100 });
+    assert.equal(
+      await page
+        .locator('main')
+        .evaluate((node) => node.getBoundingClientRect().width),
+      1800
+    );
+    assert.equal(
+      await page
+        .locator('main')
+        .evaluate((node) => getComputedStyle(node).paddingLeft),
+      '32px'
+    );
+    checks.push('1800px content width on wide screens');
     for (const theme of ['light', 'dark']) {
       if (theme === 'dark') await page.click('#theme');
+      assert.equal(
+        await page
+          .locator('.report-header')
+          .evaluate((node) => getComputedStyle(node).backgroundColor),
+        theme === 'dark' ? 'rgb(20, 37, 30)' : 'rgb(238, 246, 242)'
+      );
       for (const width of [1440, 1024, 720, 390]) {
         await page.setViewportSize({
           width,
@@ -82,14 +102,12 @@ async function main() {
         await page.locator('#table').scrollIntoViewIfNeeded();
         await page.waitForFunction(() => {
           const table = document.querySelector('#table');
-          const columns = [
-            ...table.querySelectorAll('.tabulator-col'),
-          ];
+          const columns = [...table.querySelectorAll('.tabulator-col')];
           const width = columns.reduce(
             (sum, column) => sum + column.getBoundingClientRect().width,
             0
           );
-          return Math.abs(width - Math.max(780, table.clientWidth)) < 20;
+          return Math.abs(width - Math.max(800, table.clientWidth)) < 20;
         });
         await page.evaluate(() => window.scrollTo(0, 0));
         assert(

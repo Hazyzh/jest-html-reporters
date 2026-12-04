@@ -109,7 +109,13 @@ function startReport(data: Report) {
       const tests: Row[] = suite.testResults.flatMap((test, index) => {
         const counts = emptyCounts();
         if (statusOf(test) in counts) counts[statusOf(test)] = 1;
-        if (!filterFiles && !matches(counts, false)) return [];
+        if (
+          !filterFiles &&
+          !(selected === 'passed'
+            ? statusOf(test) === 'passed'
+            : matches(counts, false))
+        )
+          return [];
         if (
           query &&
           !`${suite.testFilePath} ${test.fullName} ${test.failureMessages.join(' ')}`
@@ -334,7 +340,11 @@ function startReport(data: Report) {
       ([row.suite.failureMessage].filter(Boolean) as string[]);
     failures.forEach((message) => {
       const head = text('div', '', 'error-head');
-      const copyError = text('button', 'Copy', 'copy-error') as HTMLButtonElement;
+      const copyError = text(
+        'button',
+        'Copy',
+        'copy-error'
+      ) as HTMLButtonElement;
       copyError.type = 'button';
       copyError.setAttribute('aria-label', 'Copy error message');
       copyError.addEventListener('click', () => {
@@ -450,15 +460,6 @@ function startReport(data: Report) {
       body.append(text('p', 'No errors, logs or attachments for this test.'));
     $<HTMLDialogElement>('detail-dialog').showModal();
   }
-  function applyExpansion(rows: any[], force?: boolean) {
-    rows.forEach((row) => {
-      const value = force ?? expansion.get(row.getData().id) ?? expanded;
-      if (value) row.treeExpand();
-      else row.treeCollapse();
-      if (value || force !== undefined)
-        applyExpansion(row.getTreeChildren(), force);
-    });
-  }
   function render(): Promise<void> {
     const revision = ++renderRevision;
     renderQueue = renderQueue.then(async () => {
@@ -471,7 +472,6 @@ function startReport(data: Report) {
       rebuilding = true;
       try {
         await table.replaceData(rows);
-        applyExpansion(table.getRows());
       } finally {
         rebuilding = false;
       }
@@ -814,7 +814,8 @@ function startReport(data: Report) {
       layout: 'fitColumns',
       dataTree: true,
       dataTreeSort: false,
-      dataTreeStartExpanded: false,
+      dataTreeStartExpanded: (row: any) =>
+        expansion.get(row.getData().id) ?? expanded,
       dataTreeChildIndent: 20,
       dataTreeElementColumn: 'name',
       placeholder: 'No matching tests',
@@ -904,7 +905,7 @@ function startReport(data: Report) {
         },
         {
           title: 'Action',
-          width: 90,
+          width: 110,
           headerSort: false,
           formatter: (cell: any) => {
             const row: Row = cell.getRow().getData();
@@ -924,6 +925,15 @@ function startReport(data: Report) {
               'Info',
               'details-button'
             ) as HTMLButtonElement;
+            const icon = svg('svg', {
+              viewBox: '0 0 20 20',
+              'aria-hidden': 'true',
+            });
+            icon.append(
+              svg('circle', { cx: 10, cy: 10, r: 7 }),
+              svg('path', { d: 'M10 9v5M10 6v.1' })
+            );
+            button.prepend(icon);
             if (row.status === 'failed') button.classList.add('is-error');
             button.type = 'button';
             button.setAttribute('aria-label', `Info for ${row.name}`);
@@ -959,12 +969,12 @@ function startReport(data: Report) {
     $('expand').addEventListener('click', () => {
       expanded = true;
       expansion.clear();
-      applyExpansion(table.getRows(), true);
+      void render();
     });
     $('collapse').addEventListener('click', () => {
       expanded = false;
       expansion.clear();
-      applyExpansion(table.getRows(), false);
+      void render();
     });
     $('execution-time').addEventListener('change', () => {
       execution = $<HTMLInputElement>('execution-time').checked;

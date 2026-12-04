@@ -127,8 +127,15 @@
               execution time</label
             >
             <div class="expansion-actions">
-              <button id="expand" type="button">Expand all</button
-              ><button id="collapse" type="button">Collapse all</button>
+              <button id="expand" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m5 6 5-3 5 3M5 14l5 3 5-3M10 3v5m0 4v5" /></svg
+                ><span>Expand all</span></button
+              ><button id="collapse" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m5 3 5 3 5-3M5 17l5-3 5 3M10 2v4m0 8v4" /></svg
+                ><span>Collapse all</span>
+              </button>
             </div>
           </div>
         </div>
@@ -156,7 +163,11 @@
               <option value="tests">Tests</option>
             </select></label
           >
-          <button id="reset" type="button">Reset</button>
+          <button id="reset" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 7a6 6 0 1 1 0 6M4 3v4h4" /></svg
+            ><span>Reset</span>
+          </button>
         </div>
         <div class="table-caption">
           <p class="table-help" id="table-help">

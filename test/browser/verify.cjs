@@ -98,6 +98,29 @@ async function main() {
           .value === '2'
       );
     });
+    await page.locator('[data-kind="group"] .tree-button').first().click();
+    await page.waitForFunction(() =>
+      window.reportViewer.table
+        .getRows()[0]
+        .getTreeChildren()[1]
+        .isTreeExpanded()
+    );
+    await page.check('#execution-time');
+    await page.waitForFunction(
+      () => window.reportViewer.table.getData()[0].duration !== 262
+    );
+    assert(
+      await page.evaluate(() =>
+        window.reportViewer.table
+          .getRows()[0]
+          .getTreeChildren()[1]
+          .isTreeExpanded()
+      )
+    );
+    await page.uncheck('#execution-time');
+    await page.waitForFunction(
+      () => window.reportViewer.table.getData()[0].duration === 262
+    );
     await page.getByLabel('Merge Data', { exact: true }).uncheck();
     await page.waitForFunction(() =>
       window.reportViewer.table
@@ -162,6 +185,28 @@ async function main() {
       ),
       false
     );
+    await page.selectOption('#filter-scope', 'tests');
+    await page.selectOption('#status', 'passed');
+    await page.waitForFunction(() => {
+      const collect = (rows) =>
+        rows.flatMap((row) =>
+          row.kind === 'test' ? [row] : collect(row._children || [])
+        );
+      const tests = collect(window.reportViewer.table.getData());
+      return (
+        tests.length === window.realData.numPassedTests &&
+        tests.every((test) => test.status === 'passed')
+      );
+    });
+    await page.selectOption('#status', 'todo');
+    await page.waitForFunction(
+      () =>
+        window.reportViewer.table
+          .getData()
+          .reduce((count, row) => count + row.count, 0) ===
+        window.realData.numTodoTests
+    );
+    await page.selectOption('#filter-scope', 'files');
     await page.selectOption('#status', 'failed');
     await page.waitForFunction(() =>
       window.reportViewer.table
@@ -338,9 +383,15 @@ async function main() {
       () => window.reportViewer?.table.getData().length === 100
     );
     const stressReadyMs = Date.now() - stressStart;
+    const expansionStart = Date.now();
     await page.click('#expand');
     await page.waitForFunction(() =>
       window.reportViewer.table.getRows().every((row) => row.isTreeExpanded())
+    );
+    const stressExpandMs = Date.now() - expansionStart;
+    assert(
+      stressExpandMs < 5000,
+      `10,000-test expansion took ${stressExpandMs}ms; expected under 5s`
     );
     const renderedRows = await page.locator('.tabulator-row').count();
     assert(
@@ -361,6 +412,27 @@ async function main() {
         return count(window.reportViewer.table.getRows());
       }),
       10000
+    );
+    assert(
+      await page.evaluate(() => {
+        const expanded = (rows) =>
+          rows.every(
+            (row) =>
+              !row.getTreeChildren().length ||
+              (row.isTreeExpanded() && expanded(row.getTreeChildren()))
+          );
+        return expanded(window.reportViewer.table.getRows());
+      })
+    );
+    const collapseStart = Date.now();
+    await page.click('#collapse');
+    await page.waitForFunction(() =>
+      window.reportViewer.table.getRows().every((row) => !row.isTreeExpanded())
+    );
+    const stressCollapseMs = Date.now() - collapseStart;
+    assert(
+      stressCollapseMs < 5000,
+      `10,000-test collapse took ${stressCollapseMs}ms; expected under 5s`
     );
     await page.fill('#search', 'service-099');
     await page.waitForFunction(
@@ -459,15 +531,31 @@ async function main() {
     );
     assert.equal(
       await page.locator('#information b').textContent(),
-      'Safe formatting'
+      'Legacy HTML'
     );
     assert.equal(
-      await page.locator('#information [href^="javascript:"]').count(),
-      0
+      await page.locator('#information .legacy-custom-info td').textContent(),
+      'Build 123'
     );
+    assert(
+      await page
+        .locator('#information .legacy-custom-info')
+        .getAttribute('style')
+    );
+    await page.waitForFunction(
+      () => document.querySelector('#information img')?.naturalWidth === 960
+    );
+    assert.equal(await page.locator('#information script').count(), 1);
     assert.equal(
-      await page.locator('#information img,#information script').count(),
-      0
+      await page.evaluate(() => !!window.__CUSTOM_INFOS_SCRIPT__),
+      false
+    );
+    await page
+      .getByRole('button', { name: 'Custom action', exact: true })
+      .click();
+    assert.equal(
+      await page.evaluate(() => window.__CUSTOM_INFOS_CLICKED__),
+      true
     );
     assert.equal(await page.locator('a.source-link').count(), 0);
     assert.equal(await page.evaluate(() => !!window.__INJECTED__), false);
@@ -521,10 +609,12 @@ async function main() {
         '10000-test virtual rendering',
         'filtered output and merge disabled',
         'zero tests',
-        'safe custom HTML and blocked script links',
+        'legacy custom HTML, styles, images and event attributes; protected source links',
         'legacy inlineSource=false resource loading',
       ],
       stressReadyMs,
+      stressExpandMs,
+      stressCollapseMs,
       renderedRowsAfterExpand: renderedRows,
       consoleErrors: errors,
       networkRequests: network,

@@ -79,7 +79,12 @@ const input = {
     await reporter.onRunComplete(new Set(), input);
     const html = fs.readFileSync(path.join(output, filename), 'utf8');
     assert(html.includes('id="details-title"'));
+    assert(
+      require(path.join(packageRoot, 'package.json')).version ===
+        require('../package.json').version
+    );
     if (inlineSource) {
+      assert(html.includes(require('../package.json').version));
       assert(html.includes('The MIT License'));
       assert(html.includes('Oli Folkerd'));
       assert(!/<script[^>]+src=/.test(html));

@@ -47,49 +47,8 @@ export function richText(value: unknown) {
       typeof value === 'object' ? JSON.stringify(value) : String(value ?? '');
     return result;
   }
-  const source = document.createElement('template');
-  source.innerHTML = value;
-  const allowed = new Set([
-    'A',
-    'B',
-    'STRONG',
-    'I',
-    'EM',
-    'CODE',
-    'BR',
-    'SPAN',
-    'P',
-    'UL',
-    'OL',
-    'LI',
-  ]);
-  const append = (node: Node, parent: Node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      parent.appendChild(document.createTextNode(node.textContent || ''));
-      return;
-    }
-    if (!(node instanceof Element)) return;
-    if (
-      ['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'IMG', 'SVG'].includes(
-        node.tagName
-      )
-    )
-      return;
-    const next = allowed.has(node.tagName)
-      ? document.createElement(node.tagName.toLowerCase())
-      : document.createElement('span');
-    if (node.tagName === 'A') {
-      const href = safeUrl(node.getAttribute('href') || '');
-      if (href) {
-        (next as HTMLAnchorElement).href = href;
-        (next as HTMLAnchorElement).target = '_blank';
-        (next as HTMLAnchorElement).rel = 'noopener noreferrer';
-      }
-    }
-    node.childNodes.forEach((child) => append(child, next));
-    parent.appendChild(next);
-  };
-  source.content.childNodes.forEach((child) => append(child, result));
+  // Match the legacy customInfos HTML rendering contract.
+  result.innerHTML = value;
   return result;
 }
 export function ansi(value: string) {

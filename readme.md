@@ -17,8 +17,16 @@ default `inlineSource: false` continues to generate HTML with a resource directo
 See [viewer compatibility and development](./docs/architecture/report-viewer.md)
 for build/test commands and presentation differences.
 
+In 4.0, `dataMergeLevel` defaults to **2** (`enableMergeData` remains `false`).
+Grouping controls appear in the first expanded row of files with more than eight tests.
+`customInfos` string values retain the 3.x HTML behavior, including tags, inline styles
+and attributes, without an HTML allowlist. Test messages and embedded JSON remain escaped.
+Files status filtering keeps all tests in matching files; Tests filtering keeps only
+matching cases. Remote attachments open via links. Configuration values are validated
+more strictly. See [4.0 changes and migration notes](./changeLog.md).
 
-Example page https://hazyzh.github.io/report.html
+
+Legacy 3.x example page: https://hazyzh.github.io/report.html
 
 
 ![example picture](./readmeStatic/show.gif)

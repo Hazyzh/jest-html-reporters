@@ -110,15 +110,17 @@ describe('report content rendering', () => {
     expect(safeUrl(value)).toBeUndefined();
     expect(safeUrl(value, true)).toBe(value);
   });
-  test('safe custom information preserves formatting and links, strips active HTML', () => {
+  test('customInfos retains legacy HTML tags, styles and attributes', () => {
     const node = richText(
-      '<b>Build</b><a href="https://example.com" onclick="alert(1)">123</a><img src=x onerror=alert(1)><script>alert(1)</script>'
+      '<section class="build" style="color: red"><table><tbody><tr><td>Build 123</td></tr></tbody></table><img src="data:image/png;base64,aW1hZ2U=" alt="Build badge"><button onclick="window.customAction=true">Details</button></section>'
     );
-    expect(node.querySelector('b').textContent).toBe('Build');
-    expect(node.querySelector('a').getAttribute('href')).toBe(
-      'https://example.com'
+    expect(node.querySelector('section').className).toBe('build');
+    expect(node.querySelector('section').style.color).toBe('red');
+    expect(node.querySelector('td').textContent).toBe('Build 123');
+    expect(node.querySelector('img').alt).toBe('Build badge');
+    expect(node.querySelector('button').getAttribute('onclick')).toBe(
+      'window.customAction=true'
     );
-    expect(node.querySelector('[onclick],img,script')).toBeNull();
   });
   test('ANSI colors preserve escaped test content', () => {
     const node = ansi('\u001b[31mFailure <b>literal</b> & text\u001b[0m');
