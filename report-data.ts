@@ -174,11 +174,32 @@ export function prepareReport(
     { ...data._reporterOptions, ...overrides },
     data.config.rootDir
   );
+  const snapshot = data.snapshot;
+  data.obsoleteSnapshotFailure = !!(
+    snapshot?.failure &&
+    !snapshot.didUpdate &&
+    (snapshot.unchecked ||
+      snapshot.filesRemoved ||
+      snapshot.uncheckedKeysByFile?.some((entry) => entry.keys?.length))
+  );
+  for (const suite of data.testResults) {
+    const keys = data.obsoleteSnapshotFailure
+      ? (snapshot.uncheckedKeysByFile || [])
+          .filter((entry) => entry.filePath === suite.testFilePath)
+          .flatMap((entry) => entry.keys || [])
+      : [];
+    if (keys.length) suite.obsoleteSnapshots = Array.from(new Set(keys));
+    else delete suite.obsoleteSnapshots;
+  }
   if (options.failureMessageOnly) {
     data.testResults = data.testResults.filter(
-      (suite) => !!suite.failureMessage
+      (suite) => !!suite.failureMessage || suite.obsoleteSnapshots?.length
     );
-    if (options.failureMessageOnly === 2 && !data.testResults.length)
+    if (
+      options.failureMessageOnly === 2 &&
+      !data.testResults.length &&
+      !data.obsoleteSnapshotFailure
+    )
       return null;
   }
   if (options.stripSkippedTest) {
@@ -189,7 +210,10 @@ export function prepareReport(
     });
     data.testResults = data.testResults.filter(
       (suite) =>
-        suite.testResults.length || suite.testExecError || suite.failureMessage
+        suite.testResults.length ||
+        suite.testExecError ||
+        suite.failureMessage ||
+        suite.obsoleteSnapshots?.length
     );
     recount(data);
   }

@@ -46,6 +46,20 @@
             >Coverage</a
           >
         </div>
+        <aside
+          id="snapshot-notice"
+          class="snapshot-notice"
+          role="status"
+          hidden
+        >
+          <div>
+            <strong>Jest run failed: obsolete snapshots</strong>
+            <p>Test pass rate does not include snapshot maintenance errors.</p>
+          </div>
+          <button id="snapshot-details" type="button">
+            View snapshot issues
+          </button>
+        </aside>
         <div id="pass-rate" class="pass-rate" hidden></div>
         <nav
           id="summary"

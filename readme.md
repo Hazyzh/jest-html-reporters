@@ -72,7 +72,7 @@ The options below are specific to the reporter.
 | `filename`          |  string  | jest_html_reporters.html | Filename of saved report <br> _Applies to the generated html_ |JEST_HTML_REPORTERS_FILE_NAME |
 | `includeConsoleLog` |  boolean    | false            | set `true` to display console logs for each test suite. **NOTE:** the precondition is to run Jest with `--verbose=false` in order to catch all logs during the tests.|JEST_HTML_REPORTERS_INCLUDE_CONSOLE_LOG  |
 | `darkTheme`         |  boolean    | false            | set `true` to generate dark theme report page | JEST_HTML_REPORTERS_DARK_THEME  |
-| `failureMessageOnly`|  number | 0 | **0** : always create report.  <br>**1** : show failure test suites messages only in Report.  <br>**2** : only create report when some test suites failed.  |JEST_HTML_REPORTERS_FAILURE_MESSAGE_ONLY |
+| `failureMessageOnly`|  number | 0 | **0** : always create report.  <br>**1** : show failure test suites messages only in Report.  <br>**2** : only create report when some test suites failed or obsolete snapshots caused the run to fail.  |JEST_HTML_REPORTERS_FAILURE_MESSAGE_ONLY |
 | `inlineSource`      | boolean    | false |  Option to save report in a single combined HTML file [#184](https://github.com/Hazyzh/jest-html-reporters/issues/184) |JEST_HTML_REPORTERS_INLINE_SOURCE | 
 | `pageTitle`         |  string  | Report | specify header and page title  |JEST_HTML_REPORTERS_PAGE_TITLE |
 | `logoImgPath`       |  string  | undefined | specify path of the image that will be displayed to the right of page title |JEST_HTML_REPORTERS_LOGO_IMG_PATH |
@@ -234,3 +234,19 @@ Message still displays without screenshots and with a successful test
 If user set some value to `urlForTestFiles`, Details table shows an icon link to each rows. The link is constructed by joining urlForTestFiles (ex: `https://github.com/Hazyzh/jest-html-reporters/blob/master`) and relativePath (ex: `/src/utils/index.test.js`) for each tests.
 
 ![Details Table shows an icon link to each rows.](./readmeStatic/show_a_link_for_each_test_file.png)
+
+### Obsolete snapshots
+
+When Jest fails because saved snapshots are no longer used, the report shows a
+run-failure notice and an **Obsolete snapshots** record under the affected file.
+Use **Info** or **View snapshot issues** to inspect the unused snapshot names.
+Snapshot files without matching tests are listed in the notice's details.
+These are snapshot maintenance errors: the test counts and pass rate still
+reflect actual Jest test cases, so a 100% test pass rate can accompany a failed
+run. The Failed and Not passed filters include obsolete snapshot records;
+Execution errors remains reserved for test execution errors.
+
+Both `failureMessageOnly: 1` and `failureMessageOnly: 2` retain snapshot errors,
+including when no test case failed. After a successful Jest snapshot update,
+the report no longer shows the notice. This works in both resource mode and
+single HTML mode (`inlineSource: true`).

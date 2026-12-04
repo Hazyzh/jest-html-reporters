@@ -81,16 +81,16 @@ function startReport(data: Report) {
         sum[key] += row.counts[key];
       return sum;
     }, emptyCounts());
-  const matches = (counts: Counts, error: boolean) =>
+  const matches = (counts: Counts, error: boolean, snapshotError = false) =>
     selected === 'all' ||
     (selected === 'execError'
       ? error
       : selected === 'noPass'
-        ? error || counts.failed > 0 || counts.skipped > 0
+        ? error || snapshotError || counts.failed > 0 || counts.skipped > 0
         : selected === 'failed'
-          ? error || counts.failed > 0
+          ? error || snapshotError || counts.failed > 0
           : selected === 'passed'
-            ? !error && !counts.failed && !counts.skipped
+            ? !error && !snapshotError && !counts.failed && !counts.skipped
             : counts[selected as Status] > 0);
 
   function buildRows(): Row[] {
@@ -105,7 +105,9 @@ function startReport(data: Report) {
             ? (grouping.get(suite.testFilePath) ?? initialLevel)
             : 0;
       const error = hasExecError(suite);
-      if (filterFiles && !matches(countsOf(suite), error)) return [];
+      const snapshotError = !!suite.obsoleteSnapshots?.length;
+      if (filterFiles && !matches(countsOf(suite), error, snapshotError))
+        return [];
       const tests: Row[] = suite.testResults.flatMap((test, index) => {
         const counts = emptyCounts();
         if (statusOf(test) in counts) counts[statusOf(test)] = 1;
@@ -147,7 +149,14 @@ function startReport(data: Report) {
           `${suite.testFilePath} ${suite.failureMessage}`
             .toLocaleLowerCase()
             .includes(query));
-      if (!tests.length && !errorMatches) return [];
+      const snapshotMatches =
+        snapshotError &&
+        matches(emptyCounts(), false, true) &&
+        (!query ||
+          `${suite.testFilePath} Obsolete snapshots ${suite.obsoleteSnapshots!.join(' ')}`
+            .toLocaleLowerCase()
+            .includes(query));
+      if (!tests.length && !errorMatches && !snapshotMatches) return [];
       const groups = new Map<string, Row>(),
         children: Row[] = [];
       tests.forEach((row) => {
@@ -194,6 +203,17 @@ function startReport(data: Report) {
         });
       aggregate(children);
       const counts = combine(tests);
+      if (snapshotMatches)
+        children.unshift({
+          id: `${id}-obsolete-snapshots`,
+          name: `Obsolete snapshots (${suite.obsoleteSnapshots!.length})`,
+          kind: 'snapshot',
+          status: 'failed',
+          counts: emptyCounts(),
+          duration: 0,
+          count: 0,
+          suite,
+        });
       if (suite.testResults.length > 8)
         children.unshift({
           id: `${id}-settings`,
@@ -210,7 +230,7 @@ function startReport(data: Report) {
           id,
           name: relative(suite.testFilePath),
           kind: 'suite',
-          status: error ? 'failed' : reduceStatus(counts),
+          status: error || snapshotError ? 'failed' : reduceStatus(counts),
           counts,
           duration: durationOf(suite, execution),
           count: tests.length,
@@ -325,6 +345,54 @@ function startReport(data: Report) {
     section.append(label, levelLabel);
     return section;
   }
+  function appendSnapshotDetails(
+    body: HTMLElement,
+    filePath: string,
+    keys: string[]
+  ) {
+    if (!keys.length) return;
+    const section = text('section', '', 'snapshot-issues');
+    section.append(
+      text('h3', 'Obsolete snapshots'),
+      text('p', relative(filePath)),
+      text('pre', keys.join('\n')),
+      text(
+        'p',
+        'These saved snapshots are no longer used by the current tests. Review and update the snapshot file.'
+      )
+    );
+    body.append(section);
+  }
+  function initSnapshotNotice() {
+    if (!data.obsoleteSnapshotFailure) return;
+    $('snapshot-notice').hidden = false;
+    $('snapshot-details').addEventListener('click', () => {
+      $('detail-title').textContent = 'Obsolete snapshot issues';
+      const body = $('detail-body');
+      body.replaceChildren(
+        text(
+          'p',
+          'Jest reported a failed run because saved snapshots are no longer used. Test-case results and counts are unchanged.'
+        )
+      );
+      for (const entry of data.snapshot?.uncheckedKeysByFile || [])
+        appendSnapshotDetails(body, entry.filePath, entry.keys);
+      const removed = data.snapshot?.filesRemovedList || [];
+      if (removed.length)
+        body.append(
+          text('h3', 'Snapshot files without matching tests'),
+          text('pre', removed.map(relative).join('\n'))
+        );
+      if (!body.querySelector('pre'))
+        body.append(
+          text(
+            'p',
+            `${data.snapshot?.unchecked || 0} obsolete snapshots; ${data.snapshot?.filesRemoved || 0} snapshot files without matching tests.`
+          )
+        );
+      $<HTMLDialogElement>('detail-dialog').showModal();
+    });
+  }
   function showDetails(row: Row) {
     $('detail-title').textContent =
       row.test?.fullName || relative(row.suite.testFilePath);
@@ -335,6 +403,16 @@ function startReport(data: Report) {
         `${row.status} · ${formatDuration(row.duration)} · ${relative(row.suite.testFilePath)}`
       )
     );
+    if (row.kind === 'suite' || row.kind === 'snapshot')
+      appendSnapshotDetails(
+        body,
+        row.suite.testFilePath,
+        row.suite.obsoleteSnapshots || []
+      );
+    if (row.kind === 'snapshot') {
+      $<HTMLDialogElement>('detail-dialog').showModal();
+      return;
+    }
     const failures =
       row.test?.failureMessages ||
       ([row.suite.failureMessage].filter(Boolean) as string[]);
@@ -802,6 +880,7 @@ function startReport(data: Report) {
   }
   function init() {
     initHeader();
+    initSnapshotNotice();
     initSummary();
     table = new Tabulator('#table', {
       index: 'id',
@@ -853,6 +932,8 @@ function startReport(data: Report) {
           width: 90,
           hozAlign: 'right',
           sorter: 'number',
+          formatter: (cell: any) =>
+            cell.getRow().getData().kind === 'snapshot' ? '—' : cell.getValue(),
         },
         {
           title: 'Exec time',
@@ -861,7 +942,13 @@ function startReport(data: Report) {
           hozAlign: 'right',
           sorter: 'number',
           formatter: (cell: any) =>
-            text('span', formatDuration(cell.getValue()), 'time-cell'),
+            text(
+              'span',
+              cell.getRow().getData().kind === 'snapshot'
+                ? '—'
+                : formatDuration(cell.getValue()),
+              'time-cell'
+            ),
         },
         {
           title: 'Status',
@@ -874,24 +961,39 @@ function startReport(data: Report) {
             if (row.kind === 'settings') return '';
             const executionError =
               row.kind === 'suite' && hasExecError(row.suite);
+            const snapshotError =
+              row.kind === 'snapshot' ||
+              (row.kind === 'suite' && !!row.suite.obsoleteSnapshots?.length);
             const allPassed =
               row.counts.passed > 0 &&
               !row.counts.failed &&
               !row.counts.skipped &&
               !row.counts.todo;
-            if (row.kind === 'test' || executionError || allPassed)
+            if (
+              row.kind === 'test' ||
+              executionError ||
+              snapshotError ||
+              allPassed
+            )
               node.append(
                 text(
                   'span',
-                  executionError
-                    ? 'Exec error'
-                    : row.kind !== 'test' && allPassed
-                      ? `All passed ${row.counts.passed}`
-                      : row.status,
+                  snapshotError
+                    ? 'Snapshot error'
+                    : executionError
+                      ? 'Exec error'
+                      : row.kind !== 'test' && allPassed
+                        ? `All passed ${row.counts.passed}`
+                        : row.status,
                   `status-pill ${row.status}`
                 )
               );
-            if (row.kind !== 'test' && !executionError && !allPassed) {
+            if (
+              row.kind !== 'test' &&
+              !executionError &&
+              !snapshotError &&
+              !allPassed
+            ) {
               const counts = text('small', '', 'status-counts');
               for (const [key, value] of Object.entries(row.counts))
                 if (value)
@@ -910,6 +1012,8 @@ function startReport(data: Report) {
           formatter: (cell: any) => {
             const row: Row = cell.getRow().getData();
             const hasInfo =
+              row.kind === 'snapshot' ||
+              (row.kind === 'suite' && !!row.suite.obsoleteSnapshots?.length) ||
               !!(row.kind === 'test'
                 ? row.test?.failureMessages.length
                 : row.suite.failureMessage) ||

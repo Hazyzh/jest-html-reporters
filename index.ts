@@ -42,6 +42,7 @@ class MyCustomReporter {
     let created = false;
     try {
       const results = deepClone(originalResults) as any;
+      results.snapshot = originalResults.snapshot;
       // Retain execution-error state without changing the existing helper clone API.
       results.testResults.forEach((suite, index) => {
         suite.testExecError = originalResults.testResults[index].testExecError;

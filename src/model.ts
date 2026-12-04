@@ -14,6 +14,7 @@ export interface Suite {
   failureMessage?: string;
   testExecError?: unknown;
   skipped?: boolean;
+  obsoleteSnapshots?: string[];
   perfStats: { start: number; end: number };
 }
 export interface Attachment {
@@ -39,6 +40,15 @@ export interface Options {
   inlineSource: boolean;
 }
 export interface Report {
+  obsoleteSnapshotFailure?: boolean;
+  snapshot?: {
+    failure?: boolean;
+    didUpdate?: boolean;
+    unchecked?: number;
+    filesRemoved?: number;
+    filesRemovedList?: string[];
+    uncheckedKeysByFile?: { filePath: string; keys: string[] }[];
+  };
   startTime: number;
   endTime: number;
   config: { rootDir: string; maxWorkers?: number; coverageLinkPath?: string };
@@ -62,7 +72,7 @@ export interface Report {
 export interface Row {
   id: string;
   name: string;
-  kind: 'suite' | 'group' | 'test' | 'settings';
+  kind: 'suite' | 'group' | 'test' | 'settings' | 'snapshot';
   status: Status;
   counts: Counts;
   duration: number;

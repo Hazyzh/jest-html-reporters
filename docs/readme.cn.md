@@ -52,7 +52,7 @@
 | `filename`                 |  string  | jest_html_reporters.html | 生产文件的文件名 <br> 例如`report.html` | JEST_HTML_REPORTERS_FILE_NAME  | 
 | `includeConsoleLog`       | boolean   | false | 设置为`true`可以把console logs 信息包含在测试结果中 **注意:** 前提条件是在运行jest 测试时候确保 `--verbose=false` 使得可在测试过程中拿到console log信息.|JEST_HTML_REPORTERS_INCLUDE_CONSOLE_LOG  |
 | `darkTheme`               | boolean   | false    | 可以配置是否默认使用黑暗模式|JEST_HTML_REPORTERS_DARK_THEME |
-| `failureMessageOnly`       |  number  | 0 | **0** : 总是创建报告文件。  <br>**1** : 在报告页面里只展示错误的测试。  <br>**2** : 只有有测试失败时候才回去创建测试结果页。| JEST_HTML_REPORTERS_FAILURE_MESSAGE_ONLY | 
+| `failureMessageOnly`       |  number  | 0 | **0** : 总是创建报告文件。  <br>**1** : 在报告页面里只展示错误的测试。  <br>**2** : 仅在测试失败或过期快照导致整次运行失败时创建报告。| JEST_HTML_REPORTERS_FAILURE_MESSAGE_ONLY |
 | `inlineSource`             | boolean | false |  生成所有内容到一个单独的html文件中 [#184](https://github.com/Hazyzh/jest-html-reporters/issues/184) | JEST_HTML_REPORTERS_INLINE_SOURCE |
 | `pageTitle`                |  string  | Report | 指定页面标题以及header栏里展示的标题 |JEST_HTML_REPORTERS_PAGE_TITLE |
 | `logoImgPath`              |  string  | undefined| logo图片的相对路径，会在页面左上角展示。|JEST_HTML_REPORTERS_LOGO_IMG_PATH |
@@ -237,3 +237,15 @@ Show execution time 关闭时显示文件结束时间减开始时间，开启时
 4.0 会校验布尔、数字和 JSON 配置；无效配置可能直接报错。完整变更见[版本记录](../changeLog.md)。
 
 开发、测试和兼容性说明见[报告页面架构](./architecture/report-viewer.md)。
+
+### 过期快照
+
+当保存的快照不再被测试使用，导致 Jest 运行失败时，页面顶部会显示失败提示，
+对应文件下增加 **Obsolete snapshots** 记录。点击 **Info** 或 **View snapshot issues**
+可查看未使用的快照名称；没有对应测试文件的快照文件会列在顶部提示的详情中。
+
+快照维护错误不计作用例失败，通过率和用例计数保持 Jest 的真实结果，因此可能出现
+“用例通过率 100%，但运行失败”。Failed 和 Not passed 筛选包含过期快照记录，
+Execution errors 仍仅表示测试执行错误。`failureMessageOnly: 1/2` 均保留这类错误，
+即使没有失败用例也会生成报告。成功更新快照后不再提示错误，资源模式和
+`inlineSource: true` 单 HTML 模式均支持。

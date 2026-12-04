@@ -572,6 +572,106 @@ async function main() {
       path: path.join(output, 'external.png'),
       fullPage: true,
     });
+    await page.goto(url('obsolete'));
+    await page.waitForFunction(
+      () => window.reportViewer?.table.getData().length === 1
+    );
+    assert.equal(await page.locator('#snapshot-notice').isVisible(), true);
+    assert.equal(await page.textContent('.pass-rate-value'), '100.0%');
+    assert.equal(await page.evaluate(() => window.realData.numFailedTests), 0);
+    assert.equal(
+      await page.evaluate(() => window.reportViewer.table.getData()[0].count),
+      1
+    );
+    await page.click('#expand');
+    await page.waitForSelector('[data-kind="snapshot"]');
+    assert.equal(await page.locator('[data-kind="test"]').count(), 1);
+    const snapshotRow = page.locator('[data-kind="snapshot"]');
+    assert((await snapshotRow.textContent()).includes('Snapshot error'));
+    assert((await snapshotRow.innerText()).includes('—'));
+    await snapshotRow.locator('.details-button').click();
+    await page.waitForSelector('dialog[open]');
+    assert(
+      (await page.textContent('#detail-body')).includes(
+        'removed snapshot </script><b>literal</b> 1'
+      )
+    );
+    assert.equal(
+      await page.locator('#detail-body b, #detail-body script').count(),
+      0
+    );
+    await page.keyboard.press('Escape');
+    await page.locator('[data-kind="suite"] .details-button').click();
+    assert(
+      (await page.textContent('#detail-body')).includes('Obsolete snapshots')
+    );
+    await page.keyboard.press('Escape');
+    for (const scope of ['files', 'tests']) {
+      await page.selectOption('#filter-scope', scope);
+      await page.selectOption('#status', 'failed');
+      await page.waitForSelector('[data-kind="snapshot"]');
+      assert.equal(await snapshotRow.count(), 1);
+      if (scope === 'tests')
+        assert.equal(await page.locator('[data-kind="test"]').count(), 0);
+      await page.selectOption('#status', 'execError');
+      await page.waitForFunction(
+        () => window.reportViewer.table.getData().length === 0
+      );
+      await page.selectOption('#status', 'all');
+    }
+    await page.fill('#search', 'removed snapshot');
+    await page.waitForFunction(() => {
+      const rows = window.reportViewer.table.getData();
+      return (
+        rows.length === 1 &&
+        rows[0]._children.length === 1 &&
+        rows[0]._children[0].kind === 'snapshot'
+      );
+    });
+    await page.waitForSelector('[data-kind="snapshot"]');
+    assert.equal(await page.locator('[data-kind="test"]').count(), 0);
+    await page.click('#snapshot-details');
+    assert.equal(
+      await page.textContent('#detail-title'),
+      'Obsolete snapshot issues'
+    );
+    assert(
+      (await page.textContent('#detail-body')).includes(
+        'removed snapshot </script><b>literal</b> 1'
+      )
+    );
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert(await page.locator('#snapshot-details').isVisible());
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth
+      )
+    );
+    await page.screenshot({
+      path: path.join(output, 'obsolete-mobile.png'),
+      fullPage: true,
+    });
+    await page.setViewportSize({ width: 1440, height: 1050 });
+    await page.goto(url('updated'));
+    await page.waitForFunction(
+      () => window.reportViewer?.table.getData().length === 1
+    );
+    assert.equal(await page.locator('#snapshot-notice').isVisible(), false);
+    await page.click('#expand');
+    assert.equal(await page.locator('[data-kind="snapshot"]').count(), 0);
+    await page.goto(url('orphaned'));
+    await page.waitForFunction(() => !!window.reportViewer);
+    assert.equal(await page.locator('#snapshot-notice').isVisible(), true);
+    assert.equal(
+      await page.evaluate(() => window.reportViewer.table.getData().length),
+      0
+    );
+    await page.click('#snapshot-details');
+    assert(
+      (await page.textContent('#detail-body')).includes('removed.test.js.snap')
+    );
+    await page.keyboard.press('Escape');
     for (const name of ['sample', 'stress', 'configured', 'filtered']) {
       await page.goto(url(name));
       await page.waitForFunction(
@@ -609,6 +709,7 @@ async function main() {
         '10000-test virtual rendering',
         'filtered output and merge disabled',
         'zero tests',
+        'obsolete and orphaned snapshots, filters, literal details, updated snapshots and mobile notice',
         'legacy custom HTML, styles, images and event attributes; protected source links',
         'legacy inlineSource=false resource loading',
       ],

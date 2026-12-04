@@ -15,7 +15,7 @@
     "commit": "cz",
     "pr": "gh pr create",
     "test:browser": "node scripts/reportFixtures.js && node test/browser/verify.cjs && node test/browser/design.cjs",
-    "test:integration": "node scripts/reportFixtures.js && node test/verify-report.cjs",
+    "test:integration": "node scripts/reportFixtures.js && node test/verify-report.cjs && node test/verify-snapshots.cjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p build"
   },
   "keywords": [

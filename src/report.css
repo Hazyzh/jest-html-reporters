@@ -305,6 +305,39 @@ main {
 .dashboard-section {
   margin-bottom: 26px;
 }
+.snapshot-notice[hidden] {
+  display: none;
+}
+.snapshot-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 16px 20px;
+  margin-bottom: 14px;
+  border: 1px solid var(--fail);
+  border-radius: var(--radius);
+  background: var(--row-failed);
+  color: var(--fail-strong);
+}
+.snapshot-notice > div {
+  flex: 1;
+  min-width: 200px;
+}
+.snapshot-notice p {
+  color: var(--text);
+  font-size: 12px;
+}
+.snapshot-notice button {
+  border-color: var(--fail);
+  color: var(--fail-strong);
+  font-size: 13px;
+}
+.snapshot-notice button:hover {
+  background: var(--fail-strong);
+  border-color: var(--fail-strong);
+  color: var(--surface);
+}
 #coverage {
   display: inline-flex;
   gap: 6px;

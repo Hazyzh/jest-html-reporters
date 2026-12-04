@@ -35,7 +35,17 @@ function fixtures() {
   Object.assign(configured._reporterOptions,{pageTitle:'Release verification · 中文',hideIcon:true,darkTheme:true,expand:true,enableMergeData:true,dataMergeLevel:2,testCommand:'npm test -- ',customInfos:JSON.stringify({Environment:'staging',Build:'<a href="https://example.com/build/123">Build 123</a>'})});
   const filtered=JSON.parse(JSON.stringify(sample));
   Object.assign(filtered._reporterOptions,{pageTitle:'Failures only · skipped removed',failureMessageOnly:1,stripSkippedTest:true,includeConsoleLog:false,enableMergeData:false,expand:false});
-  return {sample,stress,configured,filtered};
+  const obsolete=JSON.parse(JSON.stringify(sample));
+  obsolete.testResults=[JSON.parse(JSON.stringify(sample.testResults.find(suite=>suite.testResults.length===1 && suite.testResults[0].status==='passed')))];
+  obsolete.attachInfos={};obsolete.logInfoMapping={};
+  obsolete.snapshot={failure:true,didUpdate:false,unchecked:1,uncheckedKeysByFile:[{filePath:obsolete.testResults[0].testFilePath,keys:['removed snapshot </script><b>literal</b> 1']}]};
+  obsolete.success=false;recount(obsolete);
+  const updated=JSON.parse(JSON.stringify(obsolete));
+  updated.snapshot.failure=false;updated.snapshot.didUpdate=true;updated.success=true;
+  const orphaned=JSON.parse(JSON.stringify(obsolete));
+  orphaned.snapshot={failure:true,filesRemoved:1,filesRemovedList:[`${sample.config.rootDir}/test/__snapshots__/removed.test.js.snap`]};
+  orphaned._reporterOptions.failureMessageOnly=2;
+  return {sample,stress,configured,filtered,obsolete,updated,orphaned};
 }
 
 module.exports=fixtures;

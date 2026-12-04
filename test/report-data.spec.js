@@ -119,3 +119,70 @@ describe('production report generation', () => {
     );
   });
 });
+
+describe('obsolete snapshots (#246)', () => {
+  const input = () => {
+    const data = result();
+    data.testResults = [data.testResults[1]];
+    data.success = false;
+    data.snapshot = {
+      failure: true,
+      didUpdate: false,
+      unchecked: 1,
+      uncheckedKeysByFile: [
+        { filePath: '/project/b.test.js', keys: ['removed test 1'] },
+      ],
+    };
+    recount(data);
+    return data;
+  };
+  test.each([0, 1, 2])(
+    'retains snapshot errors in failureMessageOnly=%s without inventing failed tests',
+    (failureMessageOnly) => {
+      const original = input();
+      const prepared = prepareReport(original, { failureMessageOnly });
+      expect(prepared.success).toBe(false);
+      expect(prepared.obsoleteSnapshotFailure).toBe(true);
+      expect(prepared.testResults[0].obsoleteSnapshots).toEqual([
+        'removed test 1',
+      ]);
+      expect(prepared.numPassedTests).toBe(1);
+      expect(prepared.numFailedTests).toBe(0);
+      expect(original.testResults[0].obsoleteSnapshots).toBeUndefined();
+    }
+  );
+  test('retains snapshot issues when skipped tests are stripped', () => {
+    const original = input();
+    original.testResults[0].testResults[0].status = 'pending';
+    const prepared = prepareReport(original, { stripSkippedTest: true });
+    expect(prepared.testResults).toHaveLength(1);
+    expect(prepared.testResults[0].testResults).toHaveLength(0);
+    expect(prepared.obsoleteSnapshotFailure).toBe(true);
+    expect(prepared.numTotalTests).toBe(0);
+    expect(prepared.numRuntimeErrorTestSuites).toBe(0);
+  });
+  test.each([{ failure: false }, { didUpdate: true }])(
+    'does not report resolved snapshot maintenance as a failure: %j',
+    (snapshot) => {
+      const original = input();
+      Object.assign(original.snapshot, snapshot);
+      expect(prepareReport(original).obsoleteSnapshotFailure).toBe(false);
+      expect(
+        prepareReport(original).testResults[0].obsoleteSnapshots
+      ).toBeUndefined();
+      expect(prepareReport(original, { failureMessageOnly: 2 })).toBeNull();
+    }
+  );
+  test('retains a run with orphaned snapshot files and no failed test suite', () => {
+    const original = input();
+    original.snapshot = {
+      failure: true,
+      filesRemoved: 1,
+      filesRemovedList: ['/project/__snapshots__/removed.test.js.snap'],
+    };
+    const prepared = prepareReport(original, { failureMessageOnly: 2 });
+    expect(prepared.obsoleteSnapshotFailure).toBe(true);
+    expect(prepared.testResults).toEqual([]);
+    expect(prepared.snapshot.filesRemovedList).toHaveLength(1);
+  });
+});
