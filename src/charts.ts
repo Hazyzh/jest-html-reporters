@@ -5,10 +5,14 @@ const colors = Array.from(
   { length: 8 },
   (_, index) => `var(--series-${index + 1})`
 );
-// Pie slices encode share of time, so rank them on one accent ramp (largest = darkest).
-const shades = [100, 84, 70, 58, 48, 40, 33, 27];
-const shade = (rank: number) =>
-  `color-mix(in srgb, var(--accent) ${shades[Math.min(rank, shades.length - 1)]}%, var(--surface))`;
+// Duration heat: fast suites stay calm teal, slow ones warm toward coral.
+// Bars and pie slices share it, so a suite has the same color in both charts.
+const heat = (ratio: number) => {
+  const t = Math.min(1, Math.max(0, (ratio - 0.1) / 0.9));
+  return t <= 0.5
+    ? `color-mix(in oklch, var(--heat-mid) ${(t * 200).toFixed(1)}%, var(--heat-low))`
+    : `color-mix(in oklch, var(--heat-high) ${((t - 0.5) * 200).toFixed(1)}%, var(--heat-mid))`;
+};
 export function createCharts(
   data: Report,
   locate: (index: number) => Promise<void>
@@ -165,7 +169,7 @@ export function createCharts(
         y: 200 - height,
         width: Math.max(0.2, width - Math.min(4, width / 3)),
         height: Math.max(1, height),
-        fill: 'var(--chart-accent)',
+        fill: heat(sorted[0]?.time ? time / sorted[0].time : 0),
         rx: 2,
       });
       interactive(rect, suite, index);
@@ -175,10 +179,9 @@ export function createCharts(
     pie.replaceChildren();
     const sum = sorted.reduce((value, item) => value + item.time, 0);
     let angle = -Math.PI / 2;
-    let rank = 0;
     sorted.forEach(({ suite, index, time }) => {
       if (!time || !sum) return;
-      const fill = shade(rank++);
+      const fill = heat(sorted[0].time ? time / sorted[0].time : 0);
       const fraction = time / sum,
         delta = fraction * Math.PI * 2,
         endAngle = angle + delta;
