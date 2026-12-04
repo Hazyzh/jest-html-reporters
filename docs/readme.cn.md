@@ -52,7 +52,7 @@
 | `filename`                 |  string  | jest_html_reporters.html | 生产文件的文件名 <br> 例如`report.html` | JEST_HTML_REPORTERS_FILE_NAME  | 
 | `includeConsoleLog`       | boolean   | false | 设置为`true`可以把console logs 信息包含在测试结果中 **注意:** 前提条件是在运行jest 测试时候确保 `--verbose=false` 使得可在测试过程中拿到console log信息.|JEST_HTML_REPORTERS_INCLUDE_CONSOLE_LOG  |
 | `darkTheme`               | boolean   | false    | 可以配置是否默认使用黑暗模式|JEST_HTML_REPORTERS_DARK_THEME |
-| `failureMessageOnly`       |  number  | 0 | **0** : 总是创建报告文件。  <br>**1** : 在报告页面里只展示错误的测试。  <br>**2** : 只有有测试失败时候才回去创建测试结果页。| JEST_HTML_REPORTERS_FAILURE_MESSAGE_ONLY | 
+| `failureMessageOnly`       |  number  | 0 | **0** : 总是创建报告文件。  <br>**1** : 在报告页面里只展示错误的测试。  <br>**2** : 仅在测试失败或过期快照导致整次运行失败时创建报告。| JEST_HTML_REPORTERS_FAILURE_MESSAGE_ONLY |
 | `inlineSource`             | boolean | false |  生成所有内容到一个单独的html文件中 [#184](https://github.com/Hazyzh/jest-html-reporters/issues/184) | JEST_HTML_REPORTERS_INLINE_SOURCE |
 | `pageTitle`                |  string  | Report | 指定页面标题以及header栏里展示的标题 |JEST_HTML_REPORTERS_PAGE_TITLE |
 | `logoImgPath`              |  string  | undefined| logo图片的相对路径，会在页面左上角展示。|JEST_HTML_REPORTERS_LOGO_IMG_PATH |
@@ -63,7 +63,7 @@
 | `urlForTestFiles`          | string  | ''          |  测试文件的 url。 如果用户设置此值，详细信息表会显示指向每一行的图标链接。 该链接是通过为每个测试加入 urlForTestFiles 和 relativePath（如 `/src/utils/index.test.js`）来构建的。 参考 [#221](https://github.com/Hazyzh/jest-html-reporters/issues/221)|JEST_HTML_REPORTERS_URL_FOR_TEST_FILES  |
 | `customInfos`              |  array   | undefined | 展示一些自定义的信息,例如 `[ {title: 'test1', value: 'test1'}, {title: 'test2', value: 'test2'}]`, you can also set value to a environment variable **JEST_HTML_REPORTERS_CUSTOM_INFOS**, 可用参考 [#32](https://github.com/Hazyzh/jest-html-reporters/issues/32) |JEST_HTML_REPORTERS_CUSTOM_INFOS |
 | `enableMergeData`          | boolean  | false | 是否合并测试文件内数据 | JEST_HTML_REPORTERS_ENABLE_MERGE_DATA |
-| `dataMergeLevel`           | number   | 1  |  合并数据的级别 |JEST_HTML_REPORTERS_DATA_MERGE_LEVEL  | 
+| `dataMergeLevel`           | number   | 2  |  合并数据的级别 |JEST_HTML_REPORTERS_DATA_MERGE_LEVEL  |
 | 此配置只支持环境变量参数       |  string  | system default temporary directory | 临时文件存放路径 |JEST_HTML_REPORTERS_TEMP_DIR_PATH |
 ---
 
@@ -212,3 +212,40 @@ describe("Yet another example", () => {
 如果用户为 urlForTestFiles 设置了一些值，详细信息表会显示指向每一行的图标链接。 该链接是通过连接 urlForTestFiles（例如：`https://github.com/Hazyzh/jest-html-reporters/blob/master`）和 relativePath（例如：`/src/utils/index.test.js`）构建的 对于每个测试。
 
 ![Details Table shows an icon link to each rows.](../readmeStatic/show_a_link_for_each_test_file.png)
+
+
+### 4.0 报告页面
+
+展示页面已替换为 TypeScript、Tabulator 和内联 SVG，不再使用 React、Ant Design
+或 Recharts。原有 reporter 配置以及 `jest-html-reporters/helper` 中的 `addAttach`、
+`addMsg` 调用方式保持兼容。
+
+设置 `inlineSource: true` 时，脚本、样式和可读取的本地附件会内嵌到单个 HTML。
+默认的 `inlineSource: false` 仍输出 HTML 和配套资源目录。远程附件保留为可点击链接，
+打开报告时不会自动下载；覆盖率和源码链接仍指向原位置。
+
+表格采用统一的文件／分组／用例树形布局，支持搜索、排序、状态筛选、虚拟滚动以及
+单文件分组。单个文件超过 8 条用例时，展开后的首行显示 Merge Data / Merge Level。
+默认合并层级为 2，默认不启用合并。耗时图使用 SVG，区间选择是一条带两个端点的滑块。
+`customInfos` 与 3.x 一致，字符串按作者提供的 HTML 展示，保留标签、样式和属性，不做白名单过滤。
+测试错误、日志文本和内嵌报告 JSON 的转义独立保留。
+
+Status 的 Files 范围按文件筛选，展开后保留该文件内所有用例；Tests 范围仅保留匹配状态的用例。
+Show execution time 关闭时显示文件结束时间减开始时间，开启时显示该文件各用例 `duration` 的总和。
+页面保留当前绿色主色、卡片和树形表格，桌面内容最大宽度为 1800px。
+
+4.0 会校验布尔、数字和 JSON 配置；无效配置可能直接报错。完整变更见[版本记录](../changeLog.md)。
+
+开发、测试和兼容性说明见[报告页面架构](./architecture/report-viewer.md)。
+
+### 过期快照
+
+当保存的快照不再被测试使用，导致 Jest 运行失败时，页面顶部会显示失败提示，
+对应文件下增加 **Obsolete snapshots** 记录。点击 **Info** 或 **View snapshot issues**
+可查看未使用的快照名称；没有对应测试文件的快照文件会列在顶部提示的详情中。
+
+快照维护错误不计作用例失败，通过率和用例计数保持 Jest 的真实结果，因此可能出现
+“用例通过率 100%，但运行失败”。Failed 和 Not passed 筛选包含过期快照记录，
+Execution errors 仍仅表示测试执行错误。`failureMessageOnly: 1/2` 均保留这类错误，
+即使没有失败用例也会生成报告。成功更新快照后不再提示错误，资源模式和
+`inlineSource: true` 单 HTML 模式均支持。

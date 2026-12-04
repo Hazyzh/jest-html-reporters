@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#f1f5f4"/>
+  <path fill="#001529" d="M0 0h960v64H0z"/>
+  <circle cx="32" cy="32" r="9" fill="#ffc247"/>
+  <g font-family="Arial, sans-serif">
+    <text x="56" y="39" fill="#fff" font-size="20" font-weight="700">Demo Store</text>
+    <text x="920" y="38" fill="#c9d9df" font-size="14" text-anchor="end">CHECKOUT / CONFIRMATION</text>
+    <rect x="48" y="96" width="864" height="394" rx="12" fill="#fff" stroke="#cfddd7"/>
+    <circle cx="112" cy="160" r="28" fill="#e1f4eb"/>
+    <path d="m98 160 10 10 19-21" fill="none" stroke="#087f64" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="160" y="154" fill="#17362b" font-size="28" font-weight="700">Order confirmed</text>
+    <text x="160" y="183" fill="#53675e" font-size="16">Thanks, Alex. Your order is ready for processing.</text>
+    <path d="M80 216h800" stroke="#dce6e0"/>
+    <rect x="80" y="244" width="132" height="132" rx="10" fill="#e7f0ed"/>
+    <path d="M114 284h64v64h-64z" fill="#087f64"/>
+    <path d="M130 284v-9a16 16 0 0 1 32 0v9" fill="none" stroke="#087f64" stroke-width="7"/>
+    <text x="240" y="273" fill="#213a30" font-size="21" font-weight="700">Everyday tote</text>
+    <text x="240" y="305" fill="#53675e" font-size="16">Forest green / Quantity 1</text>
+    <text x="240" y="348" fill="#087f64" font-size="15">Payment successful</text>
+    <text x="872" y="278" fill="#213a30" font-size="24" font-weight="700" text-anchor="end">$24.00</text>
+    <path d="M80 402h800" stroke="#dce6e0"/>
+    <text x="80" y="448" fill="#53675e" font-size="15">Order #DEMO-1042</text>
+    <rect x="672" y="422" width="208" height="42" rx="6" fill="#087f64"/>
+    <text x="776" y="449" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Continue shopping</text>
+    <text x="48" y="521" fill="#53675e" font-size="13">ATTACHMENT PREVIEW / Example test screenshot / 960 × 540</text>
+    <text x="912" y="521" fill="#53675e" font-size="13" text-anchor="end">Sample data</text>
+  </g>
+</svg>

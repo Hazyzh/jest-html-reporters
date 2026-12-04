@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Jest test report</title>
+    <style>
+      /* REPORT_STYLES */
+    </style>
+  </head>
+  <body>
+    <header class="report-header">
+      <div class="header-brand"><img id="logo" alt="Report logo" hidden /></div>
+      <h1 id="page-title">Report</h1>
+      <div class="header-actions">
+        <button id="theme" type="button">Dark theme</button>
+        <a
+          id="project-link"
+          href="https://github.com/Hazyzh/jest-html-reporters"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="jest-html-reporters on GitHub"
+          ><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 7c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.59c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"
+            /></svg
+        ></a>
+      </div>
+    </header>
+    <main>
+      <section class="dashboard-section" aria-labelledby="dashboard-title">
+        <div class="section-heading">
+          <h2 id="dashboard-title">
+            <svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+              /></svg
+            >Dashboard
+          </h2>
+          <a id="coverage" hidden
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 15 15 5M5 5h.01M15 15h.01" />
+              <circle cx="5" cy="5" r="2" />
+              <circle cx="15" cy="15" r="2" /></svg
+            >Coverage</a
+          >
+        </div>
+        <aside
+          id="snapshot-notice"
+          class="snapshot-notice"
+          role="status"
+          hidden
+        >
+          <div>
+            <strong>Jest run failed: obsolete snapshots</strong>
+            <p>Test pass rate does not include snapshot maintenance errors.</p>
+          </div>
+          <button id="snapshot-details" type="button">
+            View snapshot issues
+          </button>
+        </aside>
+        <div id="pass-rate" class="pass-rate" hidden></div>
+        <nav
+          id="summary"
+          class="dashboard-grid"
+          aria-label="Report statistics"
+        ></nav>
+        <p id="run-info" class="run-info"></p>
+      </section>
+      <section class="information-section" aria-labelledby="information-title">
+        <div class="section-heading">
+          <h2 id="information-title">
+            <svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M11 3a9 9 0 1 0 10 10h-10zM15 2v7h7a9 9 0 0 0-7-7Z"
+              /></svg
+            >Information
+          </h2>
+        </div>
+        <div class="timing-charts">
+          <div class="timing-main">
+            <h3 class="chart-key"><span></span>Suite time · fast to slow</h3>
+            <svg
+              id="suite-chart"
+              role="group"
+              aria-label="Suite time chart"
+              viewBox="0 0 800 220"
+            ></svg>
+            <div class="brush" role="group" aria-label="File range in chart">
+              <div class="range-track"><div id="chart-selection"></div></div>
+              <input
+                id="chart-from"
+                type="range"
+                aria-label="First file in chart"
+              />
+              <input
+                id="chart-to"
+                type="range"
+                aria-label="Last file in chart"
+              />
+            </div>
+            <p id="chart-range-label"></p>
+          </div>
+          <div class="timing-share">
+            <h3>Timing ratio</h3>
+            <svg
+              id="timing-ratio"
+              role="group"
+              aria-label="Suite timing ratio"
+              viewBox="0 0 240 240"
+            ></svg>
+          </div>
+        </div>
+        <dl id="information" class="information"></dl>
+        <details class="additional-insights" id="additional-insights">
+          <summary>Outcome breakdown &amp; slowest files</summary>
+          <div class="overview">
+            <div>
+              <h3>Test outcomes</h3>
+              <svg id="outcomes" role="img" viewBox="0 0 600 44"></svg>
+              <div id="legend"></div>
+            </div>
+            <div>
+              <h3>Slowest files</h3>
+              <div id="slowest"></div>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="details-section" aria-labelledby="details-title">
+        <div class="section-heading detail-heading">
+          <h2 id="details-title">
+            <svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 3h15v18H5zM2 3v18M9 8h7M9 12h7M9 16h5" /></svg
+            >Details
+          </h2>
+          <div class="detail-actions">
+            <label class="check"
+              ><input id="execution-time" type="checkbox" role="switch" />Show
+              execution time</label
+            >
+            <div class="expansion-actions">
+              <button id="expand" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m5 6 5-3 5 3M5 14l5 3 5-3M10 3v5m0 4v5" /></svg
+                ><span>Expand all</span></button
+              ><button id="collapse" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m5 3 5 3 5-3M5 17l5-3 5 3M10 2v4m0 8v4" /></svg
+                ><span>Collapse all</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="search"
+            >Search files and tests<input
+              id="search"
+              type="search"
+              placeholder="Name, path or error message"
+          /></label>
+          <label
+            >Status<select id="status">
+              <option value="all">All statuses</option>
+              <option value="failed">Failed</option>
+              <option value="passed">Passed</option>
+              <option value="skipped">Skipped</option>
+              <option value="todo">Todo</option>
+              <option value="noPass">Not passed</option>
+              <option value="execError">Execution errors</option>
+            </select></label
+          >
+          <label
+            >Filter scope<select id="filter-scope">
+              <option value="files">Files</option>
+              <option value="tests">Tests</option>
+            </select></label
+          >
+          <button id="reset" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 7a6 6 0 1 1 0 6M4 3v4h4" /></svg
+            ><span>Reset</span>
+          </button>
+        </div>
+        <div class="table-caption">
+          <p class="table-help" id="table-help">
+            Expand a file or group to inspect tests. Select a column heading to
+            sort.
+            <span class="mobile-table-help"
+              >Scroll the table horizontally for time, status and actions.</span
+            >
+          </p>
+          <span id="visible-count" role="status"></span>
+        </div>
+        <div
+          id="table"
+          aria-label="Test results"
+          aria-describedby="table-help"
+        ></div>
+        <p id="empty" hidden>
+          No matching tests. Change the search or status filter.
+        </p>
+      </section>
+      <footer>
+        <div class="footer-links">
+          <a
+            href="https://github.com/Hazyzh/jest-html-reporters"
+            target="_blank"
+            rel="noopener noreferrer"
+            >About</a
+          ><a
+            href="https://github.com/Hazyzh/jest-html-reporters/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Feedback</a
+          >
+        </div>
+        <p id="version"></p>
+        <button
+          id="back-top"
+          type="button"
+          aria-label="Back to top"
+          title="Back to top"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 14l6-6 6 6M12 8v12M4 4h16" /></svg
+          ><span>Back to top</span>
+        </button>
+      </footer>
+    </main>
+    <dialog id="detail-dialog" aria-labelledby="detail-title">
+      <div class="dialog-header">
+        <h2 id="detail-title"></h2>
+        <button id="close-dialog" type="button">Close</button>
+      </div>
+      <div id="detail-body"></div>
+    </dialog>
+    <div id="chart-tooltip" role="tooltip" hidden></div>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <script type="application/json" id="report-data">
+      /* REPORT_DATA */
+    </script>
+    <script>
+      /* REPORT_SCRIPT */
+    </script>
+  </body>
+</html>

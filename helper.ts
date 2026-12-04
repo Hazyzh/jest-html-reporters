@@ -274,7 +274,7 @@ const constants = {
     [OPEN_REPORT]: process.env.NODE_ENV === 'development',
     [FAILURE_MESSAGE_ONLY]: 0,
     [ENABLE_MERGE_DATA]: false,
-    [DATA_MERGE_LEVEL]: 1,
+    [DATA_MERGE_LEVEL]: 2,
     [INLINE_SOURCE]: false,
     [URL_FOR_TEST_FILES]: '',
     [DARK_THEME]: false,

@@ -8,7 +8,25 @@ English | [简体中文](./docs/readme.cn.md)
 
 Jest test results processor for generating a summary in HTML
 
-Example page https://hazyzh.github.io/report.html
+The report viewer uses TypeScript, Tabulator and inline SVG; React, Ant Design and
+Recharts are no longer required for the display page. Existing reporter options and
+`jest-html-reporters/helper` APIs remain available. Set `inlineSource: true` for a
+single HTML with scripts, styles and available local attachments embedded. The
+default `inlineSource: false` continues to generate HTML with a resource directory.
+
+See [viewer compatibility and development](./docs/architecture/report-viewer.md)
+for build/test commands and presentation differences.
+
+In 4.0, `dataMergeLevel` defaults to **2** (`enableMergeData` remains `false`).
+Grouping controls appear in the first expanded row of files with more than eight tests.
+`customInfos` string values retain the 3.x HTML behavior, including tags, inline styles
+and attributes, without an HTML allowlist. Test messages and embedded JSON remain escaped.
+Files status filtering keeps all tests in matching files; Tests filtering keeps only
+matching cases. Remote attachments open via links. Configuration values are validated
+more strictly. See [4.0 changes and migration notes](./changeLog.md).
+
+
+Legacy 3.x example page: https://hazyzh.github.io/report.html
 
 
 ![example picture](./readmeStatic/show.gif)
@@ -54,7 +72,7 @@ The options below are specific to the reporter.
 | `filename`          |  string  | jest_html_reporters.html | Filename of saved report <br> _Applies to the generated html_ |JEST_HTML_REPORTERS_FILE_NAME |
 | `includeConsoleLog` |  boolean    | false            | set `true` to display console logs for each test suite. **NOTE:** the precondition is to run Jest with `--verbose=false` in order to catch all logs during the tests.|JEST_HTML_REPORTERS_INCLUDE_CONSOLE_LOG  |
 | `darkTheme`         |  boolean    | false            | set `true` to generate dark theme report page | JEST_HTML_REPORTERS_DARK_THEME  |
-| `failureMessageOnly`|  number | 0 | **0** : always create report.  <br>**1** : show failure test suites messages only in Report.  <br>**2** : only create report when some test suites failed.  |JEST_HTML_REPORTERS_FAILURE_MESSAGE_ONLY |
+| `failureMessageOnly`|  number | 0 | **0** : always create report.  <br>**1** : show failure test suites messages only in Report.  <br>**2** : only create report when some test suites failed or obsolete snapshots caused the run to fail.  |JEST_HTML_REPORTERS_FAILURE_MESSAGE_ONLY |
 | `inlineSource`      | boolean    | false |  Option to save report in a single combined HTML file [#184](https://github.com/Hazyzh/jest-html-reporters/issues/184) |JEST_HTML_REPORTERS_INLINE_SOURCE | 
 | `pageTitle`         |  string  | Report | specify header and page title  |JEST_HTML_REPORTERS_PAGE_TITLE |
 | `logoImgPath`       |  string  | undefined | specify path of the image that will be displayed to the right of page title |JEST_HTML_REPORTERS_LOGO_IMG_PATH |
@@ -65,7 +83,7 @@ The options below are specific to the reporter.
 | `urlForTestFiles`   |  string    | ''          |  url for test files. If user set this value, Details table shows an icon link to each rows. The link is constructed by joining urlForTestFiles and relativePath (like `/src/utils/index.test.js`) for each tests. See the detail in [#221](https://github.com/Hazyzh/jest-html-reporters/issues/221)|JEST_HTML_REPORTERS_URL_FOR_TEST_FILES                 |
 | `customInfos`       |  array   | undefined | show some custom data info in the report, example value `[ {title: 'test1', value: 'test1'}, {title: 'test2', value: 'test2'}]`, you can also set value to a environment variable **JEST_HTML_REPORTERS_CUSTOM_INFOS**, see detail in [#32](https://github.com/Hazyzh/jest-html-reporters/issues/32) | JEST_HTML_REPORTERS_CUSTOM_INFOS |
 | `enableMergeData`   | boolean    | false | for default enable merge test data feature | JEST_HTML_REPORTERS_ENABLE_MERGE_DATA                 |
-| `dataMergeLevel`    |  number    | 1|  default merge test data level |JEST_HTML_REPORTERS_DATA_MERGE_LEVEL|
+| `dataMergeLevel`    |  number    | 2|  default merge test data level |JEST_HTML_REPORTERS_DATA_MERGE_LEVEL|
 | `env only`          |  string  | system default temporary directory | path to a temporary folder with attachments |JEST_HTML_REPORTERS_TEMP_DIR_PATH |
 | `stripSkippedTest`  |  boolean  | false | skip the pending tests and suites in the final report |JEST_HTML_REPORTERS_STRIP_SKIPPED_TEST |
 ---
@@ -216,3 +234,19 @@ Message still displays without screenshots and with a successful test
 If user set some value to `urlForTestFiles`, Details table shows an icon link to each rows. The link is constructed by joining urlForTestFiles (ex: `https://github.com/Hazyzh/jest-html-reporters/blob/master`) and relativePath (ex: `/src/utils/index.test.js`) for each tests.
 
 ![Details Table shows an icon link to each rows.](./readmeStatic/show_a_link_for_each_test_file.png)
+
+### Obsolete snapshots
+
+When Jest fails because saved snapshots are no longer used, the report shows a
+run-failure notice and an **Obsolete snapshots** record under the affected file.
+Use **Info** or **View snapshot issues** to inspect the unused snapshot names.
+Snapshot files without matching tests are listed in the notice's details.
+These are snapshot maintenance errors: the test counts and pass rate still
+reflect actual Jest test cases, so a 100% test pass rate can accompany a failed
+run. The Failed and Not passed filters include obsolete snapshot records;
+Execution errors remains reserved for test execution errors.
+
+Both `failureMessageOnly: 1` and `failureMessageOnly: 2` retain snapshot errors,
+including when no test case failed. After a successful Jest snapshot update,
+the report no longer shows the notice. This works in both resource mode and
+single HTML mode (`inlineSource: true`).

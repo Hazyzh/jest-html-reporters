@@ -9,7 +9,8 @@ on:
 
 jobs:
   build-and-publish-npm:
-    runs-on: ubuntu-latest
+    # Playwright 1.58.2 does not support Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v3
       - uses: actions/setup-node@v3
@@ -21,12 +22,19 @@ jobs:
       - name: Add yarn
         uses: borales/actions-yarn@v3.0.0
         with:
-          cmd: install
+          cmd: install --frozen-lockfile
+      - name: Check release version
+        run: node scripts/verifyReleaseVersion.js "$GITHUB_REF_NAME"
       # build
       - name: build
         uses: borales/actions-yarn@v3.0.0
         with:
           cmd: buildCi
+      - run: node scripts/test.js --reporters=default --runInBand
+      - run: npm run test:integration
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npm run test:package
       # npm publish
       - run: npm publish
         env:
