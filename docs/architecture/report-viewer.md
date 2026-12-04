@@ -126,7 +126,8 @@ media, keyboard operation, legacy custom HTML, escaped test text and resource-mo
 only runtime dependencies into an isolated directory, then runs the packed reporter
 and helper in both modes. It uses npm normally; `YARN_CLI_PATH` optionally selects a
 Yarn CLI when npm is unavailable. Generated JS, declarations, `dist/` and verification
-artifacts remain ignored. Both PR CI and release publication run the unit, integration,
+artifacts remain ignored. Browser CI and release jobs use Ubuntu 24.04, supported by the pinned Playwright 1.58.2.
+Both PR CI and release publication run the unit, integration,
 browser and isolated package gates. Releases additionally check that their tag (for example
 `v4.0.0`) matches `package.json` using `scripts/verifyReleaseVersion.js` before publishing.
 
