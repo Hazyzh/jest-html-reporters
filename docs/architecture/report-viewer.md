@@ -145,7 +145,10 @@ version, then requires the source tree to match that tag, except this workflow,
 tag while keeping npm provenance tied to the actual checked-out workflow/source
 commit. Runtime/build/package changes require a new release rather than a retry.
 All build, integration, browser and package gates run before publishing. A final
-registry check confirms that both the version and npm `latest` tag resolve correctly.
+registry check waits for public npm registry synchronization and confirms that both
+the version and npm `latest` tag resolve correctly. If publication succeeded but a
+later check failed, dispatch with `verify_only: true` to validate the existing package
+without trying to publish an immutable version again.
 
 
 `html-report/verification/comparison.json` records exact saved/gzip bytes and dataset

@@ -9,6 +9,11 @@ on:
         description: 'Existing release tag to publish (for example v4.0.0)'
         required: true
         type: string
+      verify_only:
+        description: 'Verify an already published version without publishing again'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -62,7 +67,37 @@ jobs:
       - run: npm run test:browser
       - run: npm run test:package
       - name: Publish using npm trusted publishing
+        if: ${{ !inputs.verify_only }}
         run: npm publish
       - name: Verify published version and latest tag
         run: |
-          node -e 'const {execFileSync}=require("node:child_process"); const {name,version}=require("./package.json"); const actual=execFileSync("npm",["view",`${name}@${version}`,"version","--registry=https://registry.npmjs.org"],{encoding:"utf8"}).trim(); const latest=execFileSync("npm",["view",name,"dist-tags.latest","--registry=https://registry.npmjs.org"],{encoding:"utf8"}).trim(); if(actual!==version || latest!==version) throw new Error(`Expected ${version}; published=${actual}, latest=${latest}`); console.log(`${name}@${version} is published as latest`);'
+          node <<'NODE'
+          const { name, version } = require('./package.json');
+          const base = `https://registry.npmjs.org/${encodeURIComponent(name)}`;
+          async function read(suffix) {
+            const response = await fetch(`${base}/${suffix}`, {
+              headers: { 'Cache-Control': 'no-cache' },
+              signal: AbortSignal.timeout(15000),
+            });
+            if (!response.ok) throw new Error(`Registry ${suffix}: HTTP ${response.status}`);
+            return response.json();
+          }
+          async function verify() {
+            // npm can acknowledge publication before public reads are synchronized.
+            for (let attempt = 1; attempt <= 30; attempt++) {
+              try {
+                const [published, latest] = await Promise.all([read(version), read('latest')]);
+                if (published.version !== version || latest.version !== version)
+                  throw new Error(`Expected ${version}; published=${published.version}, latest=${latest.version}`);
+                console.log(`${name}@${version} is publicly available as latest`);
+                console.log(`Integrity: ${published.dist.integrity}`);
+                return;
+              } catch (error) {
+                if (attempt === 30) throw error;
+                console.log(`Registry not synchronized (${attempt}/30): ${error.message}; retrying in 10s`);
+                await new Promise(resolve => setTimeout(resolve, 10000));
+              }
+            }
+          }
+          verify().catch(error => { console.error(error); process.exitCode = 1; });
+          NODE
