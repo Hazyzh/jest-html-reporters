@@ -173,14 +173,58 @@ async function main() {
     await browser.close();
   }
   const input = await video.path();
-  execFileSync(process.env.FFMPEG_PATH || 'ffmpeg', [
+  const ffmpeg = process.env.FFMPEG_PATH || 'ffmpeg';
+  // Some installed Chrome builds pad the screencast with empty gray rows.
+  // Inspect a frame and remove only that uniform padding, preserving UI content.
+  const width = 1280,
+    height = 720;
+  const frame = execFileSync(
+    ffmpeg,
+    [
+      '-loglevel',
+      'error',
+      '-i',
+      input,
+      '-ss',
+      '0.5',
+      '-frames:v',
+      '1',
+      '-f',
+      'rawvideo',
+      '-pix_fmt',
+      'rgb24',
+      'pipe:1',
+    ],
+    { maxBuffer: width * height * 4 }
+  );
+  const padding = [...frame.subarray(-3)];
+  let contentHeight = height;
+  if (padding.every((value) => Math.abs(value - 128) <= 4)) {
+    for (; contentHeight > height / 2; contentHeight--) {
+      let uniform = true;
+      for (let x = 0; x < width; x += 16) {
+        const index = ((contentHeight - 1) * width + x) * 3;
+        if (
+          padding.some(
+            (value, channel) => Math.abs(value - frame[index + channel]) > 4
+          )
+        ) {
+          uniform = false;
+          break;
+        }
+      }
+      if (!uniform) break;
+    }
+  }
+  if (contentHeight <= height / 2) contentHeight = height;
+  execFileSync(ffmpeg, [
     '-y',
     '-loglevel',
     'error',
     '-i',
     input,
     '-filter_complex',
-    '[0:v]fps=6,mpdecimate,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
+    `[0:v]crop=${width}:${contentHeight},fps=6,mpdecimate,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`,
     '-fps_mode',
     'vfr',
     '-loop',
