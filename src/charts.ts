@@ -5,6 +5,10 @@ const colors = Array.from(
   { length: 8 },
   (_, index) => `var(--series-${index + 1})`
 );
+// Pie slices encode share of time, so rank them on one accent ramp (largest = darkest).
+const shades = [100, 84, 70, 58, 48, 40, 33, 27];
+const shade = (rank: number) =>
+  `color-mix(in srgb, var(--accent) ${shades[Math.min(rank, shades.length - 1)]}%, var(--surface))`;
 export function createCharts(
   data: Report,
   locate: (index: number) => Promise<void>
@@ -171,8 +175,10 @@ export function createCharts(
     pie.replaceChildren();
     const sum = sorted.reduce((value, item) => value + item.time, 0);
     let angle = -Math.PI / 2;
+    let rank = 0;
     sorted.forEach(({ suite, index, time }) => {
       if (!time || !sum) return;
+      const fill = shade(rank++);
       const fraction = time / sum,
         delta = fraction * Math.PI * 2,
         endAngle = angle + delta;
@@ -182,12 +188,12 @@ export function createCharts(
           cx: 120,
           cy: 120,
           r: 100,
-          fill: colors[index % colors.length],
+          fill,
         });
       else
         segment = svg('path', {
           d: `M120 120 L${120 + 100 * Math.cos(angle)} ${120 + 100 * Math.sin(angle)} A100 100 0 ${delta > Math.PI ? 1 : 0} 1 ${120 + 100 * Math.cos(endAngle)} ${120 + 100 * Math.sin(endAngle)} Z`,
-          fill: colors[index % colors.length],
+          fill,
           stroke: 'var(--surface)',
           'stroke-width': 2,
         });

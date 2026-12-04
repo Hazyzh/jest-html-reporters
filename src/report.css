@@ -19,10 +19,14 @@
   --chart-accent: #0a7f63;
   --header: #fff;
   --header-title: #1d2723;
-  --row-failed: #fdf0f0;
-  --row-skipped: #fdf8e8;
-  --row-todo: #f8f2fb;
+  --row-failed: #fdf1f2;
+  --row-skipped: #fffaec;
+  --row-todo: #faf5fd;
   --row-passed: #fff;
+  --row-failed-hover: #fbe3e6;
+  --row-skipped-hover: #fdf0cc;
+  --row-todo-hover: #f1e4f9;
+  --row-passed-hover: #e8f4ee;
   --badge-failed: #fbe1e3;
   --badge-skipped: #f9ecc8;
   --badge-todo: #efe3f7;
@@ -70,6 +74,10 @@
   --row-skipped: #2a2519;
   --row-todo: #271f31;
   --row-passed: #181e1b;
+  --row-failed-hover: #3b2227;
+  --row-skipped-hover: #3b3320;
+  --row-todo-hover: #352944;
+  --row-passed-hover: #22302a;
   --badge-failed: #4d2c31;
   --badge-skipped: #493b20;
   --badge-todo: #423052;
@@ -218,16 +226,25 @@ h3 {
   min-width: 0;
 }
 .header-brand img {
-  height: 36px;
-  width: 36px;
+  height: 42px;
+  width: 42px;
+  padding: 5px;
   object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
 }
 #page-title {
   text-align: center;
   font-size: 23px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  color: var(--header-title);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  background: linear-gradient(90deg, var(--accent-strong), var(--accent) 55%, var(--series-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -431,45 +448,75 @@ input[type='range']:disabled {
 .information {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px 28px;
+  gap: 14px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 20px 22px;
+  padding: 18px;
   margin: 20px 0 0;
 }
 .info-item {
-  display: grid;
-  grid-template-columns: 100px minmax(0, 1fr);
-  gap: 12px;
-  align-items: baseline;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
 }
 .info-item dt {
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 .info-item dd {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 550;
 }
-.info-item[data-field='start'] {
-  grid-column: 1/3;
-  grid-row: 1;
+.info-item[data-field] {
+  padding: 14px 16px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.info-item[data-field] dd {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
 .info-item[data-field='elapsed'] {
-  grid-column: 1/3;
-  grid-row: 2;
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+.info-item[data-field='elapsed'] dd {
+  color: var(--accent);
 }
 .info-item[data-field='root'] {
   grid-column: 1/-1;
-  grid-row: 3;
+  order: 1;
 }
-.info-item[data-field='workers'] {
-  grid-column: 3;
-  grid-row: 1;
+.info-item[data-field='root'] dd {
+  font: 500 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.info-item:not([data-field]) {
+  order: 2;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.info-item:not([data-field]) dt::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 1px;
 }
 .additional-insights {
   margin-top: 12px;
@@ -681,18 +728,42 @@ input[type='range']:disabled {
   color: var(--text);
   border-bottom: 1px solid var(--line);
 }
+.tabulator-row[data-status] {
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
 .tabulator-row[data-status='failed'] {
   background: var(--row-failed);
   box-shadow: inset 3px 0 0 var(--fail);
 }
 .tabulator-row[data-status='skipped'] {
+  background: var(--row-skipped);
   box-shadow: inset 3px 0 0 var(--skip);
 }
 .tabulator-row[data-status='todo'] {
+  background: var(--row-todo);
   box-shadow: inset 3px 0 0 var(--todo);
 }
 .tabulator-row[data-kind='group'][data-status='passed'] {
+  background: var(--row-passed);
   box-shadow: inset 3px 0 0 var(--pass);
+}
+.tabulator-row[data-status='failed']:hover {
+  background: var(--row-failed-hover);
+  box-shadow: inset 5px 0 0 var(--fail);
+}
+.tabulator-row[data-status='skipped']:hover {
+  background: var(--row-skipped-hover);
+  box-shadow: inset 5px 0 0 var(--skip);
+}
+.tabulator-row[data-status='todo']:hover {
+  background: var(--row-todo-hover);
+  box-shadow: inset 5px 0 0 var(--todo);
+}
+.tabulator-row[data-status='passed']:hover {
+  background: var(--row-passed-hover);
+  box-shadow: inset 5px 0 0 var(--pass);
 }
 .tabulator-row[data-kind='group'][data-status='passed'] {
   background: var(--row-passed);
