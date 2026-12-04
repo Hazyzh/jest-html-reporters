@@ -908,13 +908,15 @@ function startReport(data: Report) {
           headerSort: false,
           formatter: (cell: any) => {
             const row: Row = cell.getRow().getData();
-            if (
-              row.kind === 'settings' ||
-              row.kind === 'group' ||
-              (row.kind === 'test' &&
-                !row.test?.failureMessages.length &&
-                !attachments(row).length)
-            )
+            const hasInfo =
+              !!(row.kind === 'test'
+                ? row.test?.failureMessages.length
+                : row.suite.failureMessage) ||
+              !!attachments(row).length ||
+              (row.kind === 'suite' &&
+                options.includeConsoleLog &&
+                !!data.logInfoMapping?.[row.suite.testFilePath]?.length);
+            if (row.kind === 'settings' || row.kind === 'group' || !hasInfo)
               return '';
             const node = text('div', '', 'row-actions');
             const button = text(
