@@ -8,9 +8,18 @@
 
 这个一个Jest reporter插件，用Jest的测试结果来生成静态静态HTML报告页面。
 
-效果页面 https://hazyzh.github.io/report.html
+[4.0.0 在线示例](https://hazyzh.github.io/report.html)
 
-![example picture](../readmeStatic/show.gif)
+以下截图来自真实 Jest 演示运行，包含一条用于展示错误详情的故意失败用例。
+
+![4.0.0 report overview](../readmeStatic/report-overview.png)
+
+<details>
+<summary>深色主题预览</summary>
+
+![4.0.0 dark theme](../readmeStatic/report-dark.png)
+
+</details>
 
 ### 安装
 
@@ -87,10 +96,10 @@
 
 - 折叠测试组
 
- 如果一个测试文件有很多测试用例，这里会在展开的表格上显示一个合并数据复选框 . 您可以检查它以合并数据并设置合并级别以控制如何组合这些数据。[#37](https://github.com/Hazyzh/jest-html-reporters/issues/37).
+当一个文件超过 8 条用例时，展开后的首行会显示 Merge Data / Merge Level。勾选后按 describe 层级分组，默认层级为 2；也可以直接搜索、筛选和展开树形表格。[#37](https://github.com/Hazyzh/jest-html-reporters/issues/37).
 
 例如
-![merge data example](https://user-images.githubusercontent.com/21355783/84232424-d2acd000-ab22-11ea-8929-36c90a6c36ee.png)
+![merge data example](../readmeStatic/report-grouping.png)
 
 - 添加一些文件（例如截图）在测试报告中
 
@@ -161,7 +170,7 @@ describe("just examples", () => {
 ```
 
 测试结果将会
-![example](../readmeStatic/attach-example.jpg)
+![example](../readmeStatic/report-attachment.png)
 
 - 添加日志信息
 
@@ -203,15 +212,15 @@ describe("Yet another example", () => {
 });
 ```
 
-![example](../readmeStatic/addMsg-example1.jpg)
+![example](../readmeStatic/report-message.png)
 
-![example](../readmeStatic/addMsg-example2.jpg)
+![example](../readmeStatic/report-message-success.png)
 
 - 展示文件连接在测试结果中
 
 如果用户为 urlForTestFiles 设置了一些值，详细信息表会显示指向每一行的图标链接。 该链接是通过连接 urlForTestFiles（例如：`https://github.com/Hazyzh/jest-html-reporters/blob/master`）和 relativePath（例如：`/src/utils/index.test.js`）构建的 对于每个测试。
 
-![Details Table shows an icon link to each rows.](../readmeStatic/show_a_link_for_each_test_file.png)
+![Details Table shows an icon link to each rows.](../readmeStatic/report-source-links.png)
 
 
 ### 4.0 报告页面

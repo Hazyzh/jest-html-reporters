@@ -162,3 +162,20 @@ For existing report JSON, compile/build first, then use
 `node scripts/generateReport.js --input report.json --options options.json --out report.html`.
 CLI-provided output options are still subject to environment overrides. Relative media
 resolves beside the JSON input. Set `inlineSource: true` in options for single-file output.
+
+
+# Public example and README screenshots
+
+Run `node scripts/build.js`, then `node scripts/generateDemo.js` to execute the
+tracked tests in `examples/demo/` and generate
+`html-report/public-demo/report.html`. This self-contained example has 14 real Jest
+cases: 11 passing, one intentional failure, one skipped and one Todo. The generator
+checks those counts and replaces the local checkout path with
+`/workspace/jest-html-reporters` before writing the public HTML. Attachments are
+embedded; source links point to the tracked demonstration tests on GitHub.
+
+Run `node scripts/captureReadme.cjs` to validate the generated report and refresh
+seven images in `readmeStatic/`. `CHROMIUM_PATH` can select an installed Chromium
+browser. Commit the screenshots with both READMEs, then copy the generated HTML to
+`report.html` on `Hazyzh/hazyzh.github.io`'s `master` branch. GitHub Pages serves it
+at `https://hazyzh.github.io/report.html`.

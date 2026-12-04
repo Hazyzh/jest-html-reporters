@@ -25,11 +25,18 @@ Files status filtering keeps all tests in matching files; Tests filtering keeps 
 matching cases. Remote attachments open via links. Configuration values are validated
 more strictly. See [4.0 changes and migration notes](./changeLog.md).
 
+[Live 4.0.0 example](https://hazyzh.github.io/report.html)
 
-Legacy 3.x example page: https://hazyzh.github.io/report.html
+Screenshots come from a real Jest demo run with one intentional assertion failure to demonstrate error details.
 
+![4.0.0 report overview](./readmeStatic/report-overview.png)
 
-![example picture](./readmeStatic/show.gif)
+<details>
+<summary>Dark theme preview</summary>
+
+![4.0.0 dark theme](./readmeStatic/report-dark.png)
+
+</details>
 
 ### Installation
 
@@ -108,10 +115,10 @@ The options below are specific to the reporter.
 
 - Collapsable Test Groups
 
-This feature regrading to [#37](https://github.com/Hazyzh/jest-html-reporters/issues/37), if a test file has many test cases, here will show a Merge Data checkbox on the expanded table. You can check it to merge data and set the merge level to control how to combine those data.
+For files with more than eight tests, Merge Data / Merge Level controls appear in the first expanded row. Enable grouping to build a describe tree at the selected depth (default: 2). Search, status filtering and tree expansion work together. Related: [#37](https://github.com/Hazyzh/jest-html-reporters/issues/37).
 
 For Example
-![merge data example](https://user-images.githubusercontent.com/21355783/84232424-d2acd000-ab22-11ea-8929-36c90a6c36ee.png)
+![merge data example](./readmeStatic/report-grouping.png)
 
 - Attach screenshot to report
 
@@ -182,7 +189,7 @@ describe("just examples", () => {
 ```
 
 it will show like this
-![example](./readmeStatic/attach-example.jpg)
+![example](./readmeStatic/report-attachment.png)
 
 - Attach a message to the report
 
@@ -224,16 +231,16 @@ describe("Yet another example", () => {
 });
 ```
 
-![example](./readmeStatic/addMsg-example1.jpg)
+![example](./readmeStatic/report-message.png)
 
 Message still displays without screenshots and with a successful test
-![example](./readmeStatic/addMsg-example2.jpg)
+![example](./readmeStatic/report-message-success.png)
 
 - Show a link for each test file
 
 If user set some value to `urlForTestFiles`, Details table shows an icon link to each rows. The link is constructed by joining urlForTestFiles (ex: `https://github.com/Hazyzh/jest-html-reporters/blob/master`) and relativePath (ex: `/src/utils/index.test.js`) for each tests.
 
-![Details Table shows an icon link to each rows.](./readmeStatic/show_a_link_for_each_test_file.png)
+![Details Table shows an icon link to each rows.](./readmeStatic/report-source-links.png)
 
 ### Obsolete snapshots
 

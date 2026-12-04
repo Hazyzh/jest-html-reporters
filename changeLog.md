@@ -26,7 +26,7 @@
 - Run build/type checks, unit tests, integration tests, browser interaction/design checks and isolated package execution before npm publication.
 - Require the release tag (`v4.0.0` or `4.0.0`) to match the package version.
 
-The hosted example and older README screenshots show the 3.x viewer.
+The hosted example and README screenshots now show the 4.0.0 viewer, generated from real Jest demonstration tests.
 
 ## Earlier releases
 
