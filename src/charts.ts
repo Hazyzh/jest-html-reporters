@@ -189,7 +189,7 @@ export function createCharts(
           d: `M120 120 L${120 + 100 * Math.cos(angle)} ${120 + 100 * Math.sin(angle)} A100 100 0 ${delta > Math.PI ? 1 : 0} 1 ${120 + 100 * Math.cos(endAngle)} ${120 + 100 * Math.sin(endAngle)} Z`,
           fill: colors[index % colors.length],
           stroke: 'var(--surface)',
-          'stroke-width': 1,
+          'stroke-width': 2,
         });
       interactive(segment, suite, index);
       pie.append(segment);

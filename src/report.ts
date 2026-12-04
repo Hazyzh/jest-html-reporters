@@ -254,6 +254,25 @@ function startReport(data: Report) {
       }
     }
   }
+  async function copyText(value: string, notice: string) {
+    try {
+      if (!navigator.clipboard?.writeText)
+        throw new Error('Clipboard API unavailable');
+      await navigator.clipboard.writeText(value);
+      showNotice(notice);
+    } catch {
+      const input = document.createElement('textarea');
+      input.value = value;
+      input.setAttribute('aria-label', 'Text to copy');
+      input.style.position = 'fixed';
+      input.style.top = '-1000px';
+      document.body.append(input);
+      input.select();
+      const copied = document.execCommand('copy');
+      input.remove();
+      showNotice(copied ? notice : 'Copy failed. Select the text manually.');
+    }
+  }
   function sourceLink(suite: Suite) {
     const base = options.urlForTestFiles?.replace(/\/$/, '');
     return base
@@ -313,9 +332,17 @@ function startReport(data: Report) {
     const failures =
       row.test?.failureMessages ||
       ([row.suite.failureMessage].filter(Boolean) as string[]);
-    failures.forEach((message) =>
-      body.append(text('h3', 'Error'), ansi(message))
-    );
+    failures.forEach((message) => {
+      const head = text('div', '', 'error-head');
+      const copyError = text('button', 'Copy', 'copy-error') as HTMLButtonElement;
+      copyError.type = 'button';
+      copyError.setAttribute('aria-label', 'Copy error message');
+      copyError.addEventListener('click', () => {
+        void copyText(message.replace(/\u001b\[[0-9;]*m/g, ''), 'Error copied');
+      });
+      head.append(text('h3', 'Error'), copyError);
+      body.append(head, ansi(message));
+    });
     // Console entries belong to their file. Do not repeat suite logs on every test case.
     const logs =
       row.kind === 'suite' && options.includeConsoleLog
@@ -700,6 +727,33 @@ function startReport(data: Report) {
       }
       $('summary').append(button);
     });
+    const rate = $('pass-rate');
+    if (total) {
+      const percent = ((totals.passed / total) * 100).toFixed(1);
+      const bar = text('div', '', 'pass-rate-bar');
+      bar.setAttribute('role', 'img');
+      bar.setAttribute(
+        'aria-label',
+        `Pass rate ${percent}%: ${totals.passed} of ${total} tests passed`
+      );
+      for (const status of ['passed', 'failed', 'skipped', 'todo'] as const) {
+        if (!totals[status]) continue;
+        const part = text('span', '', status);
+        part.style.width = `${(totals[status] / total) * 100}%`;
+        bar.append(part);
+      }
+      rate.replaceChildren(
+        text('span', 'Pass rate', 'pass-rate-label'),
+        text('strong', `${percent}%`, 'pass-rate-value'),
+        text(
+          'span',
+          `${totals.passed.toLocaleString()} / ${total.toLocaleString()} tests`,
+          'pass-rate-detail'
+        ),
+        bar
+      );
+      rate.hidden = false;
+    }
     const colors = {
       passed: 'var(--pass)',
       failed: 'var(--fail)',
