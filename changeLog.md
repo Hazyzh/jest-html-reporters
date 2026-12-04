@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.0.0 — unreleased
+## 4.0.0 — 2026-12-04
 
 ### Report viewer
 
@@ -10,7 +10,6 @@
 - Show per-file merge controls in the first expanded row only for files with more than eight tests. Default merge level changes from 1 to 2; merging remains disabled by default.
 - Show Info only when errors, logs or attachments exist, and support copying error messages.
 - Apply bulk expansion in one table update. The 10,000-test browser fixture checks a 5-second expansion budget.
-
 - Fix #246: retain Jest snapshot failures, show obsolete snapshot records in the affected file and a run-failure notice, including orphaned snapshot files. Keep actual test counts unchanged and retain these errors in failure-only reports.
 
 ### Compatibility and migration
