@@ -805,7 +805,7 @@ function startReport(data: Report) {
     initSummary();
     table = new Tabulator('#table', {
       index: 'id',
-      height: 540,
+      height: '80vh',
       rowFormatter: (row: any) => {
         const item: Row = row.getData();
         row.getElement().dataset.status = item.status;

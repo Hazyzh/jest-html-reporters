@@ -708,7 +708,8 @@ input[type='range']:disabled {
   box-shadow: var(--shadow);
   background: var(--surface);
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
+  min-height: 680px;
 }
 .tabulator .tabulator-header,
 .tabulator .tabulator-header .tabulator-col {
@@ -717,8 +718,8 @@ input[type='range']:disabled {
   border-color: var(--line);
 }
 .tabulator .tabulator-header .tabulator-col .tabulator-col-content {
-  padding: 12px 12px;
-  font-size: 12px;
+  padding: 15px 14px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -779,7 +780,7 @@ input[type='range']:disabled {
 }
 .tabulator-row .tabulator-cell {
   border-right: 0;
-  padding: 12px;
+  padding: 17px 14px;
   white-space: normal;
   vertical-align: middle;
 }
