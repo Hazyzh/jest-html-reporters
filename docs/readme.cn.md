@@ -63,7 +63,7 @@
 | `urlForTestFiles`          | string  | ''          |  测试文件的 url。 如果用户设置此值，详细信息表会显示指向每一行的图标链接。 该链接是通过为每个测试加入 urlForTestFiles 和 relativePath（如 `/src/utils/index.test.js`）来构建的。 参考 [#221](https://github.com/Hazyzh/jest-html-reporters/issues/221)|JEST_HTML_REPORTERS_URL_FOR_TEST_FILES  |
 | `customInfos`              |  array   | undefined | 展示一些自定义的信息,例如 `[ {title: 'test1', value: 'test1'}, {title: 'test2', value: 'test2'}]`, you can also set value to a environment variable **JEST_HTML_REPORTERS_CUSTOM_INFOS**, 可用参考 [#32](https://github.com/Hazyzh/jest-html-reporters/issues/32) |JEST_HTML_REPORTERS_CUSTOM_INFOS |
 | `enableMergeData`          | boolean  | false | 是否合并测试文件内数据 | JEST_HTML_REPORTERS_ENABLE_MERGE_DATA |
-| `dataMergeLevel`           | number   | 1  |  合并数据的级别 |JEST_HTML_REPORTERS_DATA_MERGE_LEVEL  | 
+| `dataMergeLevel`           | number   | 2  |  合并数据的级别 |JEST_HTML_REPORTERS_DATA_MERGE_LEVEL  |
 | 此配置只支持环境变量参数       |  string  | system default temporary directory | 临时文件存放路径 |JEST_HTML_REPORTERS_TEMP_DIR_PATH |
 ---
 
@@ -212,3 +212,20 @@ describe("Yet another example", () => {
 如果用户为 urlForTestFiles 设置了一些值，详细信息表会显示指向每一行的图标链接。 该链接是通过连接 urlForTestFiles（例如：`https://github.com/Hazyzh/jest-html-reporters/blob/master`）和 relativePath（例如：`/src/utils/index.test.js`）构建的 对于每个测试。
 
 ![Details Table shows an icon link to each rows.](../readmeStatic/show_a_link_for_each_test_file.png)
+
+
+### 新版报告页面
+
+展示页面已替换为 TypeScript、Tabulator 和内联 SVG，不再使用 React、Ant Design
+或 Recharts。原有 reporter 配置以及 `jest-html-reporters/helper` 中的 `addAttach`、
+`addMsg` 调用方式保持兼容。
+
+设置 `inlineSource: true` 时，脚本、样式和可读取的本地附件会内嵌到单个 HTML。
+默认的 `inlineSource: false` 仍输出 HTML 和配套资源目录。远程附件保留为可点击链接，
+打开报告时不会自动下载；覆盖率和源码链接仍指向原位置。
+
+表格采用统一的文件／分组／用例树形布局，支持搜索、排序、状态筛选、虚拟滚动以及
+全局和单文件分组。耗时图使用 SVG，区间选择使用两个滑块。`customInfos` 保留安全的
+文本格式与链接，过滤脚本和事件属性。
+
+开发、测试和兼容性说明见[报告页面架构](./architecture/report-viewer.md)。

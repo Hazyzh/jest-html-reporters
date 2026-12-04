@@ -21,12 +21,13 @@ jobs:
       - name: Add yarn
         uses: borales/actions-yarn@v3.0.0
         with:
-          cmd: install
+          cmd: install --frozen-lockfile
       # build
       - name: build
         uses: borales/actions-yarn@v3.0.0
         with:
           cmd: buildCi
+      - run: node scripts/verifyPackageFiles.js
       # npm publish
       - run: npm publish
         env:

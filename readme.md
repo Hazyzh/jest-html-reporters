@@ -8,6 +8,16 @@ English | [简体中文](./docs/readme.cn.md)
 
 Jest test results processor for generating a summary in HTML
 
+The report viewer uses TypeScript, Tabulator and inline SVG; React, Ant Design and
+Recharts are no longer required for the display page. Existing reporter options and
+`jest-html-reporters/helper` APIs remain available. Set `inlineSource: true` for a
+single HTML with scripts, styles and available local attachments embedded. The
+default `inlineSource: false` continues to generate HTML with a resource directory.
+
+See [viewer compatibility and development](./docs/architecture/report-viewer.md)
+for build/test commands and presentation differences.
+
+
 Example page https://hazyzh.github.io/report.html
 
 
@@ -65,7 +75,7 @@ The options below are specific to the reporter.
 | `urlForTestFiles`   |  string    | ''          |  url for test files. If user set this value, Details table shows an icon link to each rows. The link is constructed by joining urlForTestFiles and relativePath (like `/src/utils/index.test.js`) for each tests. See the detail in [#221](https://github.com/Hazyzh/jest-html-reporters/issues/221)|JEST_HTML_REPORTERS_URL_FOR_TEST_FILES                 |
 | `customInfos`       |  array   | undefined | show some custom data info in the report, example value `[ {title: 'test1', value: 'test1'}, {title: 'test2', value: 'test2'}]`, you can also set value to a environment variable **JEST_HTML_REPORTERS_CUSTOM_INFOS**, see detail in [#32](https://github.com/Hazyzh/jest-html-reporters/issues/32) | JEST_HTML_REPORTERS_CUSTOM_INFOS |
 | `enableMergeData`   | boolean    | false | for default enable merge test data feature | JEST_HTML_REPORTERS_ENABLE_MERGE_DATA                 |
-| `dataMergeLevel`    |  number    | 1|  default merge test data level |JEST_HTML_REPORTERS_DATA_MERGE_LEVEL|
+| `dataMergeLevel`    |  number    | 2|  default merge test data level |JEST_HTML_REPORTERS_DATA_MERGE_LEVEL|
 | `env only`          |  string  | system default temporary directory | path to a temporary folder with attachments |JEST_HTML_REPORTERS_TEMP_DIR_PATH |
 | `stripSkippedTest`  |  boolean  | false | skip the pending tests and suites in the final report |JEST_HTML_REPORTERS_STRIP_SKIPPED_TEST |
 ---

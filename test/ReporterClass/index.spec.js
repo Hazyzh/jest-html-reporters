@@ -24,7 +24,7 @@ describe('get options ', () => {
       openReport: false,
       testCommand: '',
       enableMergeData: false,
-      dataMergeLevel: 1,
+      dataMergeLevel: 2,
       inlineSource: false,
       urlForTestFiles: '',
       darkTheme: false,
@@ -47,7 +47,7 @@ describe('get options ', () => {
       openReport: false,
       failureMessageOnly: 0,
       enableMergeData: false,
-      dataMergeLevel: 1,
+      dataMergeLevel: 2,
       inlineSource: true,
       urlForTestFiles:
         'https://github.com/Hazyzh/jest-html-reporters/tree/master',
