@@ -131,6 +131,23 @@ Both PR CI and release publication run the unit, integration,
 browser and isolated package gates. Releases additionally check that their tag (for example
 `v4.0.0`) matches `package.json` using `scripts/verifyReleaseVersion.js` before publishing.
 
+npm publication uses Trusted Publishing (OIDC), with job-scoped `id-token: write`
+and npm 11 on Node.js 22.19.0. The workflow does not use `NPM_ACCESS_TOKEN`.
+Configure the npm package's trusted publisher as GitHub Actions, owner `Hazyzh`,
+repository `jest-html-reporters`, workflow filename `npm-publish.yml`, no environment,
+and allow `npm publish`.
+
+A published GitHub Release triggers publication automatically. To retry an existing
+release after a workflow-only fix, dispatch `npm-publish.yml` on `master` with its
+existing `tag` (for example `v4.0.0`). The workflow checks the stable Release and
+version, then requires the source tree to match that tag, except this workflow,
+`test/release.spec.js` and this architecture document. This preserves the published
+tag while keeping npm provenance tied to the actual checked-out workflow/source
+commit. Runtime/build/package changes require a new release rather than a retry.
+All build, integration, browser and package gates run before publishing. A final
+registry check confirms that both the version and npm `latest` tag resolve correctly.
+
+
 `html-report/verification/comparison.json` records exact saved/gzip bytes and dataset
 hashes. If the previous React template exists at
 `html-report/migration/react-template.html`, fixture generation also records historical

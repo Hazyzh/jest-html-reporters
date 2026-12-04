@@ -1,41 +1,68 @@
-# This workflow will run tests using node and then publish a package to GitHub Packages when a release is created
-# For more information see: https://help.github.com/actions/language-and-framework-guides/publishing-nodejs-packages
-
 name: Publish Package
 
 on:
   release:
-    types: [created]
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to publish (for example v4.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
 
 jobs:
   build-and-publish-npm:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/master'
     # Playwright 1.58.2 does not support Ubuntu 26.04.
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
           node-version: '22.19.0'
           registry-url: https://registry.npmjs.org
-          always-auth: true
-      # install yarn
-      - name: Add yarn
-        uses: borales/actions-yarn@v3.0.0
-        with:
-          cmd: install --frozen-lockfile
-      - name: Check release version
-        run: node scripts/verifyReleaseVersion.js "$GITHUB_REF_NAME"
-      # build
-      - name: build
-        uses: borales/actions-yarn@v3.0.0
-        with:
-          cmd: buildCi
+          package-manager-cache: false
+      - name: Install publishing tools
+        run: npm install --global npm@11 yarn@1.22.22
+      - name: Check release version and source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/verifyReleaseVersion.js "$RELEASE_TAG"
+          git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}"
+          gh release view "$RELEASE_TAG" --json isDraft,isPrerelease --jq 'if .isDraft or .isPrerelease then error("A stable published release is required") else . end'
+          # Keep provenance tied to the actual workflow/source commit. A manual
+          # retry may differ from the tag only in this workflow and its docs/tests.
+          git diff --exit-code "refs/tags/$RELEASE_TAG" HEAD -- . \
+            ':!.github/workflows/npm-publish.yml' \
+            ':!test/release.spec.js' \
+            ':!docs/architecture/report-viewer.md'
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+      - name: Build
+        run: yarn buildCi
       - run: node scripts/test.js --reporters=default --runInBand
       - run: npm run test:integration
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:package
-      # npm publish
-      - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_ACCESS_TOKEN}}
+      - name: Publish using npm trusted publishing
+        run: npm publish
+      - name: Verify published version and latest tag
+        run: |
+          node -e 'const {execFileSync}=require("node:child_process"); const {name,version}=require("./package.json"); const actual=execFileSync("npm",["view",`${name}@${version}`,"version","--registry=https://registry.npmjs.org"],{encoding:"utf8"}).trim(); const latest=execFileSync("npm",["view",name,"dist-tags.latest","--registry=https://registry.npmjs.org"],{encoding:"utf8"}).trim(); if(actual!==version || latest!==version) throw new Error(`Expected ${version}; published=${actual}, latest=${latest}`); console.log(`${name}@${version} is published as latest`);'
