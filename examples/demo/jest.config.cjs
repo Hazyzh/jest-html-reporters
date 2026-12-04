@@ -27,7 +27,8 @@ module.exports = {
           { title: 'Environment', value: 'Public example' },
           {
             title: 'Run',
-            value: 'Real Jest execution · one intentional assertion failure',
+            value:
+              'Real Jest demonstration · intentional failures and snapshot maintenance',
           },
         ],
       },

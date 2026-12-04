@@ -1,0 +1,5 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`Snapshot maintenance active snapshot 1`] = `"summary card"`;
+
+exports[`Snapshot maintenance removed assertion 1`] = `"obsolete summary card"`;

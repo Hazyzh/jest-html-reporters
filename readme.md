@@ -8,35 +8,9 @@ English | [简体中文](./docs/readme.cn.md)
 
 Jest test results processor for generating a summary in HTML
 
-The report viewer uses TypeScript, Tabulator and inline SVG; React, Ant Design and
-Recharts are no longer required for the display page. Existing reporter options and
-`jest-html-reporters/helper` APIs remain available. Set `inlineSource: true` for a
-single HTML with scripts, styles and available local attachments embedded. The
-default `inlineSource: false` continues to generate HTML with a resource directory.
+Example page: https://hazyzh.github.io/report.html
 
-See [viewer compatibility and development](./docs/architecture/report-viewer.md)
-for build/test commands and presentation differences.
-
-In 4.0, `dataMergeLevel` defaults to **2** (`enableMergeData` remains `false`).
-Grouping controls appear in the first expanded row of files with more than eight tests.
-`customInfos` string values retain the 3.x HTML behavior, including tags, inline styles
-and attributes, without an HTML allowlist. Test messages and embedded JSON remain escaped.
-Files status filtering keeps all tests in matching files; Tests filtering keeps only
-matching cases. Remote attachments open via links. Configuration values are validated
-more strictly. See [4.0 changes and migration notes](./changeLog.md).
-
-[Live 4.0.0 example](https://hazyzh.github.io/report.html)
-
-Screenshots come from a real Jest demo run with one intentional assertion failure to demonstrate error details.
-
-![4.0.0 report overview](./readmeStatic/report-overview.png)
-
-<details>
-<summary>Dark theme preview</summary>
-
-![4.0.0 dark theme](./readmeStatic/report-dark.png)
-
-</details>
+![Report demo](./readmeStatic/show.gif)
 
 ### Installation
 
@@ -257,3 +231,33 @@ Both `failureMessageOnly: 1` and `failureMessageOnly: 2` retain snapshot errors,
 including when no test case failed. After a successful Jest snapshot update,
 the report no longer shows the notice. This works in both resource mode and
 single HTML mode (`inlineSource: true`).
+
+### 4.0 viewer and migration
+
+The report viewer uses TypeScript, Tabulator and inline SVG; React, Ant Design and
+Recharts are no longer required for the display page. Existing reporter options and
+`jest-html-reporters/helper` APIs remain available. Set `inlineSource: true` for a
+single HTML with scripts, styles and available local attachments embedded. The
+default `inlineSource: false` continues to generate HTML with a resource directory.
+
+See [viewer compatibility and development](./docs/architecture/report-viewer.md)
+for build/test commands and presentation differences.
+
+In 4.0, `dataMergeLevel` defaults to **2** (`enableMergeData` remains `false`).
+Grouping controls appear in the first expanded row of files with more than eight tests.
+`customInfos` string values retain the 3.x HTML behavior, including tags, inline styles
+and attributes, without an HTML allowlist. Test messages and embedded JSON remain escaped.
+Files status filtering keeps all tests in matching files; Tests filtering keeps only
+matching cases. Remote attachments open via links. Configuration values are validated
+more strictly. See [4.0 changes and migration notes](./changeLog.md).
+
+The live example covers 72 tests across 11 files, including intentional assertion
+failures, a setup error, an obsolete snapshot, skipped and Todo cases, nested groups,
+console output, structured messages, images, video and downloadable attachments.
+
+<details>
+<summary>Dark theme preview</summary>
+
+![4.0.0 dark theme](./readmeStatic/report-dark.png)
+
+</details>

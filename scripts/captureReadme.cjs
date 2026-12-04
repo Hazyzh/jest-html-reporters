@@ -28,10 +28,10 @@ async function main() {
     });
     await page.goto(pathToFileURL(report).href);
     await page.waitForFunction(
-      () => window.reportViewer?.table.getData().length === 2
+      () => window.reportViewer?.table.getData().length === 11
     );
     assert.equal(await page.title(), `Jest HTML Reporters · ${version}`);
-    assert.equal(await page.locator('#snapshot-notice').isVisible(), false);
+    assert.equal(await page.locator('#snapshot-notice').isVisible(), true);
     const details = page.locator('.details-section');
     const top = await details.evaluate(
       (node) => node.getBoundingClientRect().top + scrollY
@@ -46,10 +46,14 @@ async function main() {
       clip: { x: 0, y: 0, width: 1440, height: Math.ceil(top - 12) },
     });
     await page.click('#theme');
+    await page.fill('#search', 'checkout.spec.cjs');
+    await page.waitForFunction(
+      () => window.reportViewer.table.getData().length === 1
+    );
     await page.click('#expand');
     await page.waitForSelector('.suite-settings');
     assert.equal(await page.locator('.suite-settings').count(), 1);
-    assert.equal(await page.locator('.source-link').count(), 2);
+    assert.equal(await page.locator('.source-link').count(), 1);
     assert(
       (
         await page.locator('.source-link').first().getAttribute('href')

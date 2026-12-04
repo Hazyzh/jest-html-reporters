@@ -22,6 +22,7 @@ const run = spawnSync(
     '--config',
     path.join(root, 'examples/demo/jest.config.cjs'),
     '--runInBand',
+    '--ci',
   ],
   { cwd: root, env, encoding: 'utf8', timeout: 60000 }
 );
@@ -31,7 +32,7 @@ assert.ifError(run.error);
 assert.equal(
   run.status,
   1,
-  'The demo contains exactly one intentional assertion failure'
+  'The demo contains intentional assertion, setup and snapshot failures'
 );
 const html = fs.readFileSync(path.join(output, 'raw.html'), 'utf8');
 const raw = JSON.parse(
@@ -39,10 +40,14 @@ const raw = JSON.parse(
     /<script type="application\/json" id="report-data">([\s\S]*?)<\/script>/
   )[1]
 );
-assert.equal(raw.numPassedTests, 11);
-assert.equal(raw.numFailedTests, 1);
-assert.equal(raw.numPendingTests, 1);
-assert.equal(raw.numTodoTests, 1);
+assert.equal(raw.numPassedTests, 62);
+assert.equal(raw.numFailedTests, 2);
+assert.equal(raw.numPendingTests, 4);
+assert.equal(raw.numTodoTests, 4);
+assert.equal(raw.numTotalTests, 72);
+assert.equal(raw.numTotalTestSuites, 11);
+assert.equal(raw.numRuntimeErrorTestSuites, 1);
+assert.equal(raw.obsoleteSnapshotFailure, true);
 // Rewrite filesystem paths in values and mapping keys, including error stacks.
 // The public example must not expose the developer's local home directory.
 const data = JSON.parse(

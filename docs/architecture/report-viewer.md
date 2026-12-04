@@ -168,14 +168,18 @@ resolves beside the JSON input. Set `inlineSource: true` in options for single-f
 
 Run `node scripts/build.js`, then `node scripts/generateDemo.js` to execute the
 tracked tests in `examples/demo/` and generate
-`html-report/public-demo/report.html`. This self-contained example has 14 real Jest
-cases: 11 passing, one intentional failure, one skipped and one Todo. The generator
+`html-report/public-demo/report.html`. This self-contained example has 72 real Jest
+cases across 11 files: 62 passing, two intentionally failing, four skipped and four
+Todo cases, plus a suite setup error and an obsolete snapshot. The generator
 checks those counts and replaces the local checkout path with
 `/workspace/jest-html-reporters` before writing the public HTML. Attachments are
 embedded; source links point to the tracked demonstration tests on GitHub.
 
 Run `node scripts/captureReadme.cjs` to validate the generated report and refresh
-seven images in `readmeStatic/`. `CHROMIUM_PATH` can select an installed Chromium
+seven images in `readmeStatic/`. Run `node scripts/recordDemo.cjs` to record real
+browser interactions into the README `show.gif`; this also validates images, video
+playback, downloads, logs, setup errors and snapshot details. GIF encoding requires
+`ffmpeg` on PATH (or set `FFMPEG_PATH`). `CHROMIUM_PATH` can select an installed Chromium
 browser. Commit the screenshots with both READMEs, then copy the generated HTML to
 `report.html` on `Hazyzh/hazyzh.github.io`'s `master` branch. GitHub Pages serves it
 at `https://hazyzh.github.io/report.html`.

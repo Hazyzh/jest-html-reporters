@@ -6,20 +6,11 @@
 
 [English](../readme.md) | 简体中文
 
-这个一个Jest reporter插件，用Jest的测试结果来生成静态静态HTML报告页面。
+用于生成 HTML 测试报告的 Jest reporter。
 
-[4.0.0 在线示例](https://hazyzh.github.io/report.html)
+效果页面：https://hazyzh.github.io/report.html
 
-以下截图来自真实 Jest 演示运行，包含一条用于展示错误详情的故意失败用例。
-
-![4.0.0 report overview](../readmeStatic/report-overview.png)
-
-<details>
-<summary>深色主题预览</summary>
-
-![4.0.0 dark theme](../readmeStatic/report-dark.png)
-
-</details>
+![报告演示](../readmeStatic/show.gif)
 
 ### 安装
 
@@ -222,7 +213,6 @@ describe("Yet another example", () => {
 
 ![Details Table shows an icon link to each rows.](../readmeStatic/report-source-links.png)
 
-
 ### 4.0 报告页面
 
 展示页面已替换为 TypeScript、Tabulator 和内联 SVG，不再使用 React、Ant Design
@@ -258,3 +248,14 @@ Show execution time 关闭时显示文件结束时间减开始时间，开启时
 Execution errors 仍仅表示测试执行错误。`failureMessageOnly: 1/2` 均保留这类错误，
 即使没有失败用例也会生成报告。成功更新快照后不再提示错误，资源模式和
 `inlineSource: true` 单 HTML 模式均支持。
+
+
+在线示例包含 11 个文件、72 条用例，覆盖故意失败的断言、初始化执行错误、过期快照、
+跳过和 Todo、多层分组、控制台日志、结构化消息、图片、视频和可下载附件。
+
+<details>
+<summary>深色主题预览</summary>
+
+![4.0.0 dark theme](../readmeStatic/report-dark.png)
+
+</details>
